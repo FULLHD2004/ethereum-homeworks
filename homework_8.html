@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Correlation and Linear Regression</title>
+<style>
+:root{--bg:#f5f7fc;--ink:#15223a;--muted:#5d6b83;--line:#dfe5ef;--blue:#2759d8;--teal:#087f74;--or:#d9701f;--card:#fff;--soft:#f1f5fc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--ink:#e6ecfa;--muted:#9aa8c4;--line:#27314b;--blue:#7ba2ff;--teal:#4fd1be;--or:#ffab5e;--card:#151d33;--soft:#1b2540;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+.hero{background:linear-gradient(120deg,#101b36,#1d3d82);color:#fff;padding:48px 0 40px}
+.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:10px 0}.hero p{color:#d9e5ff;max-width:720px}
+.eyebrow{font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:#a6d9ff}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}nav a{color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:30px;padding:6px 14px;font-size:.88rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,32px);margin:20px 0}
+h2{font-size:1.5rem;line-height:1.25;margin:0 0 12px}h3{font-size:1.1rem;margin:22px 0 6px}
+.tag{display:inline-block;color:var(--blue);background:var(--soft);border-radius:30px;font-size:.75rem;font-weight:800;padding:4px 11px;margin-bottom:10px}
+.math{overflow-x:auto;background:var(--soft);border-left:4px solid var(--blue);padding:12px 16px;margin:14px 0;border-radius:0 10px 10px 0;font:1.1rem Georgia,serif;white-space:nowrap}
+.box{padding:14px 18px;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;margin:16px 0}
+.box b:first-child{color:var(--teal)}
+.how{border-left-color:var(--or)}.how b:first-child{color:var(--or)}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}th{background:var(--soft)}tr.tot td{font-weight:700;background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.stat small{display:block;color:var(--muted)}.stat b{font-size:1.3rem}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+svg{width:100%;height:auto;display:block}.cap{font-size:.88rem;color:var(--muted);text-align:center;margin:2px 0 0}
+.muted{color:var(--muted)}code{background:var(--soft);padding:1px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><span class="eyebrow">Statistics · Homework 8</span>
+<h1>Correlation and Linear Regression</h1>
+<p>What correlation measures, how to find the regression line (a and b), why there are two lines, and why independence implies uncorrelation. Everything explained step by step, with tables and charts that are walked through in plain words.</p>
+<nav><a href="#p1">1 Correlation</a><a href="#p2">2 Regression</a><a href="#p3">3 Computing a and b</a><a href="#p4">4 Two lines</a><a href="#p5">5 Independence</a><a href="#p6">6 Conclusions</a></nav></div></header>
+<main class="wrap">
+
+<section id="p1"><span class="tag">PART 1</span><h2>What is correlation?</h2>
+<p>Suppose we measure two things on the same people: <b>hours of study</b> (X) and <b>exam score</b> (Y). Each person is a point on a chart (a <i>scatter plot</i>). Correlation answers a single question: <b>do the points follow a straight line?</b></p>
+<h3>Step 1: covariance</h3>
+<p>For each point I check whether it is above or below the average in X and in Y, then multiply the two distances:</p>
+<div class="math">cov(X,Y) = (1/n) ∑ (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</div>
+<ul><li>Above average in both, or below average in both → <b>positive</b> product.</li><li>Above in one and below in the other → <b>negative</b> product.</li><li>I add everything up: if the positives win, covariance is positive (the variables grow together); if the negatives win, it is negative.</li></ul>
+<p>The problem: covariance depends on the units of measurement (hours or minutes, scores out of 30 or out of 100). It cannot tell us whether a link is “strong”.</p>
+<h3>Step 2: the correlation coefficient r</h3>
+<p>I divide by the standard deviations, so the units disappear:</p>
+<div class="math">r = cov(X,Y) / (σ<sub>X</sub> · σ<sub>Y</sub>) &nbsp;&nbsp; with &nbsp; −1 ≤ r ≤ 1</div>
+<div class="tw"><table><thead><tr><th>Value of r</th><th>What it means</th></tr></thead><tbody>
+<tr><td>close to +1</td><td>points almost on a rising line</td></tr>
+<tr><td>close to −1</td><td>points almost on a falling line</td></tr>
+<tr><td>close to 0</td><td>no <b>linear</b> trend</td></tr></tbody></table></div>
+<div class="g3"><div><div id="s1"></div><p class="cap" id="t1"></p></div><div><div id="s2"></div><p class="cap" id="t2"></p></div><div><div id="s3"></div><p class="cap" id="t3"></p></div></div>
+<div class="box how"><b>How to read these charts.</b> Each dot is one observation; the horizontal axis is X, the vertical axis is Y. On the left the points climb almost in single file: r is close to +1. In the middle they are scattered with no direction: r = 0. On the right they fall: r is close to −1. Careful: r only measures the <i>linear</i> link (you will see why in Part 5).</div>
+</section>
+
+<section id="p2"><span class="tag">PART 2</span><h2>Regression: the line that “fits best” through the points</h2>
+<p>Correlation tells us <i>how much</i> the points follow a line. Regression finds <i>which</i> line: ŷ = a + b·x, where <b>b</b> is the slope (how much Y grows when X goes up by 1) and <b>a</b> is the intercept (the predicted value when x = 0).</p>
+<h3>The least squares criterion</h3>
+<p>For each point the error is its vertical distance from the line, y<sub>i</sub> − (a + b·x<sub>i</sub>). I choose a and b so that the sum of the squared errors is as small as possible (squaring stops positive and negative errors from cancelling out):</p>
+<div class="math">S(a,b) = ∑ (y<sub>i</sub> − a − b·x<sub>i</sub>)²</div>
+<p>Setting the derivatives with respect to a and b to zero gives the <b>normal equations</b>:</p>
+<div class="math">∑y = n·a + b·∑x &nbsp;&nbsp;&nbsp; ∑xy = a·∑x + b·∑x²</div>
+<p>Solving them (with S<sub>xx</sub> = ∑(x−x̄)², S<sub>yy</sub> = ∑(y−ȳ)², S<sub>xy</sub> = ∑(x−x̄)(y−ȳ)):</p>
+<div class="math">b = S<sub>xy</sub> / S<sub>xx</sub> &nbsp;&nbsp;&nbsp; a = ȳ − b·x̄</div>
+<p>The second formula says the line always passes through the point of the means (x̄, ȳ).</p>
+<h3>The link with r</h3>
+<div class="math">b = r · σ<sub>Y</sub> / σ<sub>X</sub></div>
+<p>The slope is the correlation “rescaled” by the ratio of the spreads. Also, r² (the coefficient of determination) is the <b>share of the variability of Y explained by the line</b>: r² = 0.80 means 80%.</p>
+</section>
+
+<section id="p3"><span class="tag">PART 3</span><h2>Full computation of a and b on a dataset</h2>
+<p>Dataset: 8 students, X = hours of study, Y = exam score. Each column of the table is one piece of the formulas above.</p>
+<div class="tw" id="dt"></div>
+<div class="grid" id="st3"></div>
+<div id="calc3"></div>
+<div id="ch3"></div>
+<div class="box how" id="ex3"></div>
+</section>
+
+<section id="p4"><span class="tag">PART 4</span><h2>The two regression lines and the geometric mean</h2>
+<p>So far we predicted Y from X. We can also do the opposite: predict X from Y. These are <b>two different problems</b>, because the first minimizes vertical errors and the second horizontal ones.</p>
+<div class="math">Y on X: &nbsp; ŷ = a + b<sub>yx</sub>·x, &nbsp; b<sub>yx</sub> = S<sub>xy</sub>/S<sub>xx</sub></div>
+<div class="math">X on Y: &nbsp; x̂ = a′ + b<sub>xy</sub>·y, &nbsp; b<sub>xy</sub> = S<sub>xy</sub>/S<sub>yy</sub></div>
+<div id="tab4"></div>
+<h3>Why r is the geometric mean</h3>
+<p>Multiply the two coefficients: the numerator becomes S<sub>xy</sub>², the denominator S<sub>xx</sub>·S<sub>yy</sub>.</p>
+<div class="math">b<sub>yx</sub> · b<sub>xy</sub> = S<sub>xy</sub>² / (S<sub>xx</sub> S<sub>yy</sub>) = r² &nbsp;&nbsp;⟹&nbsp;&nbsp; r = ± √(b<sub>yx</sub> · b<sub>xy</sub>)</div>
+<p>The sign of r is the same as the sign of both coefficients (they always share it, since both have S<sub>xy</sub> in the numerator and positive denominators).</p>
+<div id="ver4"></div>
+<div id="ch4"></div>
+<div class="box how" id="ex4"></div>
+</section>
+
+<section id="p5"><span class="tag">PART 5</span><h2>Independence ⇒ uncorrelation (and why the converse is false)</h2>
+<p><b>Independent</b> means that knowing X tells us nothing about Y: P(X=x, Y=y) = P(X=x)·P(Y=y) for every pair. <b>Uncorrelated</b> means cov(X,Y) = 0.</p>
+<h3>Proof (discrete case)</h3>
+<div class="math">1) &nbsp; cov(X,Y) = E[XY] − E[X]·E[Y]</div>
+<div class="math">2) &nbsp; E[XY] = ∑<sub>x</sub>∑<sub>y</sub> x·y·P(X=x,Y=y)</div>
+<div class="math">3) &nbsp; by independence: = ∑<sub>x</sub>∑<sub>y</sub> x·P(X=x) · y·P(Y=y)</div>
+<div class="math">4) &nbsp; = (∑<sub>x</sub> x·P(X=x)) · (∑<sub>y</sub> y·P(Y=y)) = E[X]·E[Y]</div>
+<div class="math">5) &nbsp; hence cov(X,Y) = E[X]E[Y] − E[X]E[Y] = 0 &nbsp;⟹&nbsp; r = 0</div>
+<p>The key is the step from 3 to 4: with independence the double sum “splits” into the product of two simple sums. In the continuous case, replace the sums with integrals and P with densities: f(x,y) = f<sub>X</sub>(x)·f<sub>Y</sub>(y).</p>
+<h3>The converse fails: a counterexample</h3>
+<p>Let X be −2, −1, 0, 1, 2 (each with probability 1/5) and Y = X². Y depends completely on X, and yet:</p>
+<div id="tab5"></div>
+<div class="math">E[X] = 0, &nbsp; E[XY] = E[X³] = 0 &nbsp;⟹&nbsp; cov(X,Y) = 0</div>
+<p>They are <b>not independent</b>: P(X=2, Y=0) = 0, but P(X=2)·P(Y=0) = 1/5 · 1/5 = 1/25 ≠ 0.</p>
+<div id="ch5"></div>
+<div class="box how"><b>How to read this chart.</b> The points draw a parabola: the link is perfect, but <i>not linear</i>. The regression line is flat (slope 0) at height 2, the mean of Y: the left half “goes down” and the right half “goes up”, and the two effects cancel. Moral: r = 0 only says “there is no <i>linear</i> trend”, not “there is no link”. On the other hand, r ≠ 0 proves the variables are <b>not</b> independent.</div>
+</section>
+
+<section id="p6"><span class="tag">PART 6</span><h2>Conclusions</h2>
+<div class="box"><b>Summary.</b> Covariance measures whether X and Y move together; dividing by σ<sub>X</sub>σ<sub>Y</sub> gives r, between −1 and 1. Regression finds the line ŷ = a + b·x by least squares: b = S<sub>xy</sub>/S<sub>xx</sub> = r·σ<sub>Y</sub>/σ<sub>X</sub> and a = ȳ − b·x̄. There are two lines (Y on X and X on Y) and the product of their slopes is r², so r = ±√(b<sub>yx</sub>·b<sub>xy</sub>). Independence ⇒ cov = 0, but not the other way round.</div>
+<p class="muted">Link with the previous homework: the χ² test checks independence between <i>categorical</i> variables (contingency tables); correlation studies the <i>linear</i> link between <i>numerical</i> variables. Here too, correlation is not causation.</p>
+</section>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),f=(v,k=3)=>v.toFixed(k);
+function st(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxx=0,syy=0,sxy=0;x.forEach((v,i)=>{sxx+=(v-mx)**2;syy+=(y[i]-my)**2;sxy+=(v-mx)*(y[i]-my)});const byx=sxy/sxx,bxy=sxy/syy;return{n,mx,my,sxx,syy,sxy,byx,bxy,a:my-byx*mx,a2:mx-bxy*my,r:sxy/Math.sqrt(sxx*syy)}}
+let uid=0;
+function sc(el,x,y,o){const W=o.w||560,H=o.h||330,m={l:44,r:12,t:10,b:38},[x0,x1]=o.xr,[y0,y1]=o.yr,id="c"+(uid++);
+const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b),n=v=>+v.toFixed(1);
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img"><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath>`;
+for(let i=0;i<=5;i++){const xv=x0+(x1-x0)*i/5,yv=y0+(y1-y0)*i/5;
+s+=`<line x1="${X(xv)}" x2="${X(xv)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${X(xv)}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--muted)">${n(xv)}</text><text x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${n(yv)}</text>`}
+s+=`<text x="${(W+m.l)/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--ink)">${o.xl||"X"}</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)">${o.yl||"Y"}</text><g clip-path="url(#${id})">`;
+(o.res||[]).forEach(r=>{s+=`<line x1="${X(r[0])}" x2="${X(r[2])}" y1="${Y(r[1])}" y2="${Y(r[3])}" stroke="var(--or)" stroke-dasharray="3 3"/>`});
+(o.lines||[]).forEach(l=>{s+=`<line x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(l[2])}" y2="${Y(l[3])}" stroke="var(${l[4]})" stroke-width="2.5"/>`});
+if(o.mean)s+=`<circle cx="${X(o.mean[0])}" cy="${Y(o.mean[1])}" r="8" fill="none" stroke="var(--teal)" stroke-width="2.5"/>`;
+x.forEach((v,i)=>{s+=`<circle cx="${X(v)}" cy="${Y(y[i])}" r="4.5" fill="var(--blue)"/>`});
+$(el).innerHTML=s+"</g></svg>"}
+// Part 1
+const X10=[1,2,3,4,5,6,7,8,9,10];
+[["s1","t1",[2,4,3,7,8,9,12,11,15,16],"Positive r"],["s2","t2",[5,8,3,9,6,6,9,3,8,5],"Zero r"],["s3","t3",[16,14,15,11,10,8,7,5,6,2],"Negative r"]].forEach(d=>{sc(d[0],X10,d[2],{w:300,h:240,xr:[0,10],yr:[0,18]});$(d[1]).textContent=d[3]+": r = "+f(st(X10,d[2]).r,2)});
+// Dataset
+const x=[1,2,3,4,5,6,7,8],y=[50,55,54,63,66,65,74,79],S=st(x,y);
+let t=`<table><thead><tr><th>i</th><th>x (hours)</th><th>y (score)</th><th>x − x̄</th><th>y − ȳ</th><th>(x − x̄)²</th><th>(y − ȳ)²</th><th>(x − x̄)(y − ȳ)</th></tr></thead><tbody>`;
+x.forEach((v,i)=>{const dx=v-S.mx,dy=y[i]-S.my;t+=`<tr><td>${i+1}</td><td>${v}</td><td>${y[i]}</td><td>${f(dx,2)}</td><td>${f(dy,3)}</td><td>${f(dx*dx,2)}</td><td>${f(dy*dy,3)}</td><td>${f(dx*dy,3)}</td></tr>`});
+t+=`<tr class="tot"><td>Σ</td><td>${x.reduce((a,b)=>a+b)}</td><td>${y.reduce((a,b)=>a+b)}</td><td>0</td><td>0</td><td>${f(S.sxx,2)}</td><td>${f(S.syy,3)}</td><td>${f(S.sxy,3)}</td></tr></tbody></table>`;$("dt").innerHTML=t;
+$("st3").innerHTML=[["Mean x̄",f(S.mx,2)],["Mean ȳ",f(S.my,3)],["S_xx",f(S.sxx,2)],["S_yy",f(S.syy,3)],["S_xy",f(S.sxy,3)]].map(a=>`<div class="stat"><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+$("calc3").innerHTML=`<div class="math">b = S<sub>xy</sub>/S<sub>xx</sub> = ${f(S.sxy,3)} / ${f(S.sxx,2)} = <b>${f(S.byx)}</b></div><div class="math">a = ȳ − b·x̄ = ${f(S.my)} − ${f(S.byx)}·${f(S.mx,2)} = <b>${f(S.a)}</b></div><div class="math">r = S<sub>xy</sub>/√(S<sub>xx</sub>S<sub>yy</sub>) = <b>${f(S.r)}</b> &nbsp; (r² = ${f(S.r**2)})</div><p>Line: <b>ŷ = ${f(S.a,2)} + ${f(S.byx,2)}·x</b>.</p>`;
+const xr=[0,9],yr=[40,90],res=x.map((v,i)=>[v,y[i],v,S.a+S.byx*v]);
+sc("ch3",x,y,{xr,yr,xl:"Hours of study (X)",yl:"Score (Y)",res,mean:[S.mx,S.my],lines:[[0,S.a,9,S.a+9*S.byx,"--blue"]]});
+$("ch3").insertAdjacentHTML("beforeend",`<p class="cap">Blue dots = students · blue line = regression line · orange dashes = errors · green circle = point of the means</p>`);
+$("ex3").innerHTML=`<b>How to read this chart.</b> The dots climb from left to right, so the link is positive. The blue line is ŷ = a + b·x: <b>each extra hour of study</b> goes with about <b>${f(S.byx,1)} more points</b> on the exam on average (that is b). The green circle is the point of the means (${f(S.mx,1)}, ${f(S.my,1)}): the line always goes through it. The orange dashes are the vertical errors: least squares picks the line that makes the sum of their squares as small as possible. With r² = ${f(S.r**2,2)}, about ${Math.round(100*S.r**2)}% of the variability in scores is explained by hours of study.`;
+// Part 4
+$("tab4").innerHTML=`<div class="tw"><table><thead><tr><th>Line</th><th>Slope</th><th>Intercept</th><th>Equation</th></tr></thead><tbody><tr><td>Y on X</td><td>b<sub>yx</sub> = ${f(S.byx)}</td><td>a = ${f(S.a)}</td><td>ŷ = ${f(S.a,2)} + ${f(S.byx,2)}·x</td></tr><tr><td>X on Y</td><td>b<sub>xy</sub> = ${f(S.bxy,4)}</td><td>a′ = ${f(S.a2)}</td><td>x̂ = ${f(S.a2,2)} + ${f(S.bxy,4)}·y</td></tr></tbody></table></div>`;
+const g=Math.sqrt(S.byx*S.bxy);
+$("ver4").innerHTML=`<div class="tw"><table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>b<sub>yx</sub> · b<sub>xy</sub></td><td>${f(S.byx*S.bxy,5)}</td></tr><tr><td>r² (computed directly)</td><td>${f(S.r**2,5)}</td></tr><tr><td>√(b<sub>yx</sub> · b<sub>xy</sub>) (geometric mean)</td><td>${f(g,5)}</td></tr><tr class="tot"><td>r (computed directly)</td><td>${f(S.r,5)}</td></tr></tbody></table></div><p><b>Check:</b> the geometric mean of the two coefficients equals r (positive sign, because both coefficients are positive). ✔</p>`;
+sc("ch4",x,y,{xr,yr,xl:"Hours of study (X)",yl:"Score (Y)",mean:[S.mx,S.my],lines:[[0,S.a,9,S.a+9*S.byx,"--blue"],[S.a2+S.bxy*40,40,S.a2+S.bxy*90,90,"--or"]]});
+$("ch4").insertAdjacentHTML("beforeend",`<p class="cap">Blue line = Y on X · orange line = X on Y · green circle = point of the means, where they cross</p>`);
+$("ex4").innerHTML=`<b>How to read this chart.</b> The two lines are <i>different</i> but cross exactly at the point of the means. The blue one is best for predicting the score from the hours; the orange one is best for predicting the hours from the score, so it looks steeper (read as y in terms of x, its slope is 1/b<sub>xy</sub> = ${f(1/S.bxy,2)} versus ${f(S.byx,2)}). The more aligned the points are (|r| close to 1), the closer the two lines get, until they coincide; with r = 0 they would become one horizontal and one vertical line. Here r = ${f(S.r,3)}, so they are very close but not identical.`;
+// Part 5
+const x5=[-2,-1,0,1,2],y5=x5.map(v=>v*v),S5=st(x5,y5);
+$("tab5").innerHTML=`<div class="tw"><table><thead><tr><th>X</th>${x5.map(v=>`<td>${v}</td>`).join("")}<th>mean</th></tr></thead><tbody><tr><th>Y = X²</th>${y5.map(v=>`<td>${v}</td>`).join("")}<td>${f(S5.my,0)}</td></tr><tr><th>X·Y</th>${x5.map((v,i)=>`<td>${v*y5[i]}</td>`).join("")}<td>0</td></tr></tbody></table></div>`;
+sc("ch5",x5,y5,{xr:[-3,3],yr:[-1,5],xl:"X",yl:"Y = X²",mean:[0,2],lines:[[-3,S5.a,3,S5.a+3*S5.byx,"--blue"]]});
+$("ch5").insertAdjacentHTML("beforeend",`<p class="cap">Dots = pairs (X, X²) · blue line = regression line (r = ${f(S5.r,2)})</p>`);
+})();
+</script>
+</body>
+</html>
