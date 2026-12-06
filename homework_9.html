@@ -223,6 +223,78 @@
         .muted {
             color: var(--muted)
         }
+
+        .ctl {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 12px 0
+        }
+
+        .ctl label {
+            display: flex;
+            flex-direction: column;
+            font-size: .82rem;
+            color: var(--muted);
+            gap: 3px
+        }
+
+        .ctl input,
+        .ctl select,
+        .ctl button {
+            font: inherit;
+            color: var(--ink);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 8px;
+            min-width: 0;
+            width: 100%
+        }
+
+        .ctl input[type=range] {
+            padding: 0
+        }
+
+        .ctl button {
+            cursor: pointer;
+            background: var(--blue);
+            color: var(--bg);
+            font-weight: 700;
+            align-self: end
+        }
+
+        .ctl .wide {
+            grid-column: 1/-1
+        }
+
+        .ctl.c2 {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .ctl button.alt {
+            background: var(--card);
+            color: var(--ink)
+        }
+
+        .ctl button:focus-visible,
+        .ctl input:focus-visible {
+            outline: 2px solid var(--or)
+        }
+
+        .steps {
+            margin: 6px 0 0;
+            padding-left: 20px
+        }
+
+        .err {
+            color: var(--or);
+            font-weight: 600
+        }
     </style>
 </head>
 
@@ -231,10 +303,11 @@
         <div class="wrap"><span class="eyebrow">Statistics · Homework 9</span>
             <h1>Poisson Process and Parabolic Regression</h1>
             <p>Exercise 1: simulate a Poisson process, compare what we see with the theory, and prove the theory.
-                Exercise 2: fit a parabola instead of a line and understand what R² really means.</p>
+                Exercise 1.B: prove the Cauchy–Schwarz inequality (and Hölder). Exercise 2: fit a parabola instead of a
+                line and understand what R² really means. </p>
             <nav><a href="#e1a">1.1 The process</a><a href="#e1b">1.2 Simulation</a><a href="#e1c">1.3 Proofs</a><a
-                    href="#e2a">2.1 Parabola fit</a><a href="#e2b">2.2 R²</a><a href="#e2c">2.3 R² vs r²</a><a
-                    href="#e3">Conclusions</a></nav>
+                    href="#e1B">1.B Cauchy–Schwarz</a><a href="#e2a">2.1 Parabola fit</a><a href="#e2b">2.2 R²</a><a
+                    href="#e2c">2.3 R² vs r²</a><a href="#e3">Conclusions</a></nav>
         </div>
     </header>
     <main class="wrap">
@@ -268,46 +341,101 @@
         </section>
 
         <section id="e1b"><span class="tag">EXERCISE 1 · PART 2</span>
-            <h2>The simulation and what it shows</h2>
+            <h2>The simulation (interactive)</h2>
             <h3>How the process is simulated</h3>
             <p>A computer can only generate uniform random numbers U in (0,1). To get an exponential waiting time we use
                 the <b>inverse transform</b>: T = −ln(U)/λ (proved in Part 3). The algorithm is:</p>
-            <div class="math"> draw U<sub>1</sub>, U<sub>2</sub>, … &nbsp;2) T<sub>i</sub> = −ln(U<sub>i</sub>)/λ
+            <div class="math">1) draw U<sub>1</sub>, U<sub>2</sub>, … &nbsp;2) T<sub>i</sub> = −ln(U<sub>i</sub>)/λ
                 &nbsp;3) S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub></div>
-            <p>We repeat this for <b id="M"></b> independent “runs” of the process (each run simulated up to time 10)
-                with λ = <b id="L"></b>. A <b>run</b> is one complete realization: one list of arrival times.</p>
+            <p>We repeat this for many independent <b>runs</b> (a run is one complete realization: one list of arrival
+                times). <b>Choose the values below</b>: all charts and tables of this part are recomputed. The default
+                values are λ = 2, 5000 runs, n = 3, t = 2.</p>
+            <div class="ctl c2">
+                <label>Rate λ<select id="iL">
+                        <option>0.5</option>
+                        <option>1</option>
+                        <option selected>2</option>
+                        <option>5</option>
+                        <option>10</option>
+                    </select></label>
+                <label>Number of runs<select id="iM">
+                        <option>500</option>
+                        <option>2000</option>
+                        <option selected>5000</option>
+                        <option>10000</option>
+                    </select></label>
+                <label>Arrival index n<select id="iN">
+                        <option>1</option>
+                        <option>2</option>
+                        <option selected>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                        <option>6</option>
+                        <option>7</option>
+                        <option>8</option>
+                        <option>9</option>
+                        <option>10</option>
+                    </select></label>
+                <label>Window t<select id="iT">
+                        <option>1</option>
+                        <option selected>2</option>
+                        <option>5</option>
+                        <option>10</option>
+                    </select></label>
+                <button id="iR" type="button" class="wide">Run new simulation</button>
+            </div>
+            <div class="box how"><b>How to use it.</b> Pick a value in any of the four lists: charts and tables change
+                immediately. Press <b>Run new simulation</b> to repeat the experiment with the same values but different
+                random numbers. <b>Rate λ</b>: average number of events per unit of time (0.5 = rare events, 10 = very
+                frequent). <b>Number of runs</b>: how many times the experiment is repeated (more runs, smoother bars).
+                <b>Arrival index n</b>: which arrival S<sub>n</sub> is studied in the Gamma chart (1 = first arrival, 5
+                = fifth…). <b>Window t</b>: length of the time interval in which events are counted for the N(t) table.
+            </div>
+            <h3>The random numbers actually generated</h3>
+            <p class="muted" id="st1"></p>
+            <p id="smp"></p>
+            <div class="tw" id="t0"></div>
+            <div class="box how"><b>How to read this table.</b> It shows the first 10 steps of the first run, using the
+                very numbers the computer drew. Each row is one event: U<sub>i</sub> is a random number between 0 and 1;
+                T<sub>i</sub> = −ln(U<sub>i</sub>)/λ is the waiting time obtained from it (a small U gives a long wait);
+                S<sub>i</sub> is the running total of the waiting times, i.e. the arrival time of the i-th event. Press
+                “Run new simulation” and you will see all these numbers change.</div>
+            <p class="muted">Tip: “New random numbers” repeats the experiment. The bars change a little (that is random
+                noise) while the orange theoretical curves stay still; with more runs the bars get closer to the curves.
+            </p>
             <h3>One single run</h3>
             <div id="c0"></div>
             <div class="box how"><b>How to read this chart.</b> The horizontal axis is time; the vertical axis is N(t),
-                the number of events so far. The line is a staircase: it is flat while we wait and jumps up by 1 exactly
-                at each arrival time S<sub>n</sub>. The length of each flat step is an interarrival time T<sub>n</sub>.
-                The dashed line is the average behaviour λt: a single run wiggles around it.</div>
+                the number of events so far. The blue line is a staircase: flat while we wait, and it jumps up by 1
+                exactly at each arrival time S<sub>n</sub>. The length of each flat step is an interarrival time
+                T<sub>n</sub>. The orange dashed line is the average behaviour λt: one run wiggles around it. With a
+                larger λ the steps get shorter and the staircase steeper.</div>
             <h3>Interarrival times: empirical vs Exponential</h3>
             <div id="c1"></div>
             <div class="box how"><b>How to read this chart.</b> The bars form a <i>histogram</i>: we cut the time axis
                 into small intervals and draw each bar so that its <b>area</b> equals the fraction of observed waiting
-                times falling in that interval (so the bar height is an empirical density). The orange curve is the
-                theoretical density λe<sup>−λt</sup>. If the theory is right, the bars should follow the curve: many
-                short waits, few long ones, with the highest point at t = 0. The bars hug the curve, which supports
-                result (A).</div>
+                times in that interval (so the height is an empirical density). The orange curve is the theoretical
+                density λe<sup>−λt</sup>. If the theory is right the bars follow the curve: many short waits, few long
+                ones, with the highest point at t = 0. Increasing λ squeezes both bars and curve towards 0 (shorter
+                waits) and makes them taller.</div>
             <h3>Arrival times: empirical vs Gamma</h3>
             <div id="c2"></div>
-            <div class="box how"><b>How to read this chart.</b> Same reading as before, but now each observation is the
-                time of the <b>3rd arrival</b> S<sub>3</sub> in one run. The orange curve is the Gamma(3, λ) density. It
-                starts at 0 (the 3rd event cannot be instantaneous), rises to a peak around (n−1)/λ = 1 and then decays
-                on the right. The match confirms result (B).</div>
+            <div class="box how"><b>How to read this chart.</b> Same reading, but now each observation is the time of
+                the <b>n-th arrival</b> S<sub>n</sub> in one run. The orange curve is the Gamma(n, λ) density. For n = 1
+                it is the Exponential; for larger n it moves to the right (mean n/λ) and becomes more bell-shaped, with
+                its peak at (n−1)/λ. It starts at 0 because the n-th event cannot be instantaneous.</div>
             <h3>Numbers behind the charts</h3>
             <div class="tw" id="t1"></div>
-            <p>“Mean” and “Variance” are computed from the simulated values and compared with the theoretical ones. The
-                <b>KS distance</b> is the largest vertical gap between the empirical cumulative distribution and the
-                theoretical one: values near 0 (roughly 0.02 or less here) mean an excellent fit. The correlation
-                between T<sub>1</sub> and T<sub>2</sub> should be about 0 because interarrival times are independent.
-            </p>
-            <h3>Check of the counts N(2)</h3>
+            <p>“Simulated” values are computed from the generated data and compared with the theory. The <b>KS
+                    distance</b> is the largest vertical gap between the empirical cumulative distribution and the
+                theoretical one: values close to 0 mean an excellent fit (it shrinks as the number of runs grows). The
+                correlation between T<sub>1</sub> and T<sub>2</sub> should be about 0 because interarrival times are
+                independent.</p>
+            <h3>Check of the counts N(t)</h3>
             <div class="tw" id="t2"></div>
-            <p>Each row is a possible number of events k in the first 2 time units. The first row of numbers is the
-                fraction of runs that had exactly k events; the second is the Poisson probability
-                e<sup>−λt</sup>(λt)<sup>k</sup>/k! with λt = <span id="lt"></span>. They should be very close, which
+            <p>Each column is a possible number of events k in the first t = <span class="vT"></span> time units.
+                “Simulated” is the fraction of runs with exactly k events; “Poisson” is
+                e<sup>−λt</sup>(λt)<sup>k</sup>/k! with λt = <span class="vMu"></span>. They should be close, which
                 agrees with the third rule of the definition.</p>
         </section>
 
@@ -347,8 +475,152 @@
                 E[e<sup>sT</sup>] = λ/(λ − s) for s &lt; λ. Since S<sub>n</sub> is a sum of n independent copies, its
                 MGF is the product: (λ/(λ − s))<sup>n</sup>, which is the MGF of a Gamma(n, λ). MGFs identify the
                 distribution uniquely. ∎</p>
-            <p><b>Mean and variance.</b> By independence, E[S<sub>n</sub>] = n/λ and Var(S<sub>n</sub>) = n/λ². For n =
-                3 and λ = 2: mean 1.5, variance 0.75, as in the table above.</p>
+            <p><b>Mean and variance.</b> By independence, E[S<sub>n</sub>] = n/λ and Var(S<sub>n</sub>) = n/λ². For
+                example n = 3 and λ = 2 (the defaults): mean 1.5, variance 0.75, as in the table above.</p>
+        </section>
+
+        <section id="e1B"><span class="tag">EXERCISE 1.B</span>
+            <h2>The Cauchy–Schwarz inequality (and Hölder’s generalization)</h2>
+            <p>In the regression part we used the correlation coefficient r = cov(X,Y)/(σ<sub>X</sub>σ<sub>Y</sub>) and
+                said that it always lies between −1 and 1. Why is that true? The reason is the Cauchy–Schwarz
+                inequality. It is the fact that makes the division by σ<sub>X</sub>σ<sub>Y</sub> a correct
+                “normalization”.</p>
+            <h3>The statement</h3>
+            <p>Take two vectors x = (x<sub>1</sub>,…,x<sub>n</sub>) and y = (y<sub>1</sub>,…,y<sub>n</sub>). Their
+                <b>dot product</b> is x·y = ∑x<sub>i</sub>y<sub>i</sub> and their <b>length</b> (norm) is ‖x‖ =
+                √(∑x<sub>i</sub>²). Then:</p>
+            <div class="math">|x·y| ≤ ‖x‖ · ‖y‖ &nbsp;&nbsp; with equality ⟺ x and y are parallel (one is a multiple of
+                the other)</div>
+            <p>In words: the dot product of two vectors can never be larger (in absolute value) than the product of
+                their lengths. Geometrically x·y = ‖x‖‖y‖cos θ, and |cos θ| ≤ 1; the inequality says that this is
+                consistent. But the geometric formula already uses the inequality (to define the angle), so we need a
+                direct proof.</p>
+            <h3>Proof (the “distance” argument)</h3>
+            <p><b>Case y = 0:</b> both sides are 0, nothing to prove. <b>Case y ≠ 0:</b> for <i>any</i> real number t, a
+                squared length is never negative:</p>
+            <div class="math">0 ≤ ‖x − t·y‖² = ‖x‖² − 2t (x·y) + t² ‖y‖²</div>
+            <p>This is a quadratic polynomial in t that never goes below zero. We are free to choose t; the best choice
+                is the one that makes it smallest, t = (x·y)/‖y‖² (the vertex of the parabola). Substituting:</p>
+            <div class="math">0 ≤ ‖x‖² − (x·y)²/‖y‖² &nbsp;⟹&nbsp; (x·y)² ≤ ‖x‖²‖y‖² &nbsp;⟹&nbsp; |x·y| ≤ ‖x‖‖y‖
+                &nbsp;∎</div>
+            <p><b>Equality.</b> The inequality is an equality exactly when ‖x − t·y‖² = 0 for that t, that is when x =
+                t·y: the vectors are parallel. <i>Alternative proof:</i> a quadratic that is never negative cannot have
+                two distinct real roots, so its discriminant is ≤ 0: (2 x·y)² − 4‖x‖²‖y‖² ≤ 0, which is the same result.
+            </p>
+            <h3>Try it with your own data</h3>
+            <p>Pick a type of data and the number of points; the default is the exam data of dataset A, and the table
+                shows exactly which numbers are used. We <b>center</b> them (subtract the means): X′ = x − x̄ and Y′ = y
+                − ȳ. Then X′·Y′ = S<sub>xy</sub>, ‖X′‖² = S<sub>xx</sub>, ‖Y′‖² = S<sub>yy</sub>. The quadratic of the
+                proof becomes g(t) = ∑(y<sub>i</sub> − ȳ − t(x<sub>i</sub> − x̄))², the squared error of the line
+                through the point of the means with slope t.</p>
+            <div class="ctl c2">
+                <label>Type of data<select id="cK">
+                        <option value="hw" selected>Homework data (dataset A)</option>
+                        <option value="perfect">Perfect line</option>
+                        <option value="strong">Strong positive link</option>
+                        <option value="weak">Weak positive link</option>
+                        <option value="none">No link</option>
+                        <option value="neg">Strong negative link</option>
+                    </select></label>
+                <label>Number of points<select id="cN">
+                        <option>5</option>
+                        <option>10</option>
+                        <option selected>20</option>
+                        <option>50</option>
+                    </select></label>
+                <button id="bC" type="button" class="wide">Generate new data</button>
+                <label class="wide">Slope t (move the slider)<input id="cs" type="range" min="0" max="100"
+                        value="85"></label>
+            </div>
+            <p class="muted" id="st3"></p>
+            <div class="err" id="cm"></div>
+            <div class="box how"><b>How to use it.</b> Pick the type of data and the number of points, then press
+                <b>Generate new data</b> for a new random sample (the table below lists the numbers used). The slider
+                needs no button: move it to try other slopes t and watch the orange dot slide along the parabola. With
+                <i>Perfect line</i> the minimum of the parabola touches 0 and |r| = 1.</div>
+            <div class="tw" id="cd" style="max-height:200px;overflow:auto"></div>
+            <div id="cs1"></div>
+            <div class="tw" id="cs2"></div>
+            <div class="box how"><b>How to read this chart and table.</b> The horizontal axis is the slope t we try; the
+                vertical axis is g(t), the total squared error of the line with that slope. The blue curve is a parabola
+                that <b>never goes below 0</b> (a sum of squares). Its lowest point, the green dot, is at t =
+                S<sub>xy</sub>/S<sub>xx</sub>, exactly the regression slope b. Its height is S<sub>yy</sub> −
+                S<sub>xy</sub>²/S<sub>xx</sub> = S<sub>yy</sub>(1 − r²), the unexplained variability. Since a height
+                cannot be negative, S<sub>xy</sub>² ≤ S<sub>xx</sub>S<sub>yy</sub>. The orange dot follows your slider:
+                it is always on or above the green one. In the table, |S<sub>xy</sub>| is never larger than
+                √(S<sub>xx</sub>S<sub>yy</sub>) and their ratio is r. Try y = 2x + 1 (perfect line): the minimum touches
+                0 and |r| = 1. The last two rows apply the inequality to the raw, uncentered vectors.</div>
+            <h3>Why it normalizes r</h3>
+            <p>Apply the inequality to the centered vectors: |∑(x<sub>i</sub>−x̄)(y<sub>i</sub>−ȳ)| ≤
+                √(∑(x<sub>i</sub>−x̄)²) · √(∑(y<sub>i</sub>−ȳ)²), i.e. |S<sub>xy</sub>| ≤
+                √(S<sub>xx</sub>S<sub>yy</sub>). Dividing by the right side:</p>
+            <div class="math">|r| = |S<sub>xy</sub>| / √(S<sub>xx</sub>S<sub>yy</sub>) ≤ 1 &nbsp;&nbsp;⟹&nbsp;&nbsp; −1
+                ≤ r ≤ 1</div>
+            <p>And the equality case tells us <b>when |r| = 1</b>: exactly when the centered vectors are parallel, i.e.
+                y<sub>i</sub> − ȳ = t(x<sub>i</sub> − x̄) for all i, i.e. all points lie on one straight line. For
+                random variables the same proof works with expectations instead of sums: (E[XY])² ≤ E[X²]·E[Y²] (use
+                E[(X − tY)²] ≥ 0) and, applied to X − E[X] and Y − E[Y], |cov(X,Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>. This
+                also explains why r² ≤ 1 for R² in Exercise 2.</p>
+            <h3>Optional: Hölder’s inequality</h3>
+            <p>Hölder’s inequality replaces the exponent 2 with two “conjugate” exponents p, q &gt; 1 such that 1/p +
+                1/q = 1 (for instance p = 3, q = 3/2):</p>
+            <div class="math">∑ |x<sub>i</sub>y<sub>i</sub>| ≤ (∑ |x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> · (∑
+                |y<sub>i</sub>|<sup>q</sup>)<sup>1/q</sup></div>
+            <p>With p = q = 2 we get Cauchy–Schwarz. In probability: E|XY| ≤
+                (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>.</p>
+            <p><b>Step 1: Young’s inequality.</b> For a, b ≥ 0: ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q. Proof: if a or b
+                is 0 it is trivial. Otherwise the logarithm is concave, so for weights 1/p and 1/q (which add up to 1):
+            </p>
+            <div class="math">ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p)·ln(a<sup>p</sup>) + (1/q)·ln(b<sup>q</sup>)
+                = ln a + ln b = ln(ab)</div>
+            <p>and the exponential of both sides gives Young’s inequality.</p>
+            <p><b>Step 2: normalize.</b> Let A = (∑|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> and B =
+                (∑|y<sub>i</sub>|<sup>q</sup>)<sup>1/q</sup> (if one is 0 that vector is 0 and the claim is trivial).
+                Apply Young to a = |x<sub>i</sub>|/A and b = |y<sub>i</sub>|/B and sum over i:</p>
+            <div class="math">∑ |x<sub>i</sub>y<sub>i</sub>|/(AB) ≤ (1/p)∑|x<sub>i</sub>|<sup>p</sup>/A<sup>p</sup> +
+                (1/q)∑|y<sub>i</sub>|<sup>q</sup>/B<sup>q</sup> = 1/p + 1/q = 1</div>
+            <p>Multiplying by AB gives Hölder’s inequality. ∎ The normalization is the key trick: dividing by A and B
+                makes each “sum of p-th powers” equal to exactly 1. Equality holds when |x<sub>i</sub>|<sup>p</sup> and
+                |y<sub>i</sub>|<sup>q</sup> are proportional. Since ∑xy ≤ ∑|xy|, Hölder also bounds the plain dot
+                product.</p>
+            <h3>Check Hölder numerically</h3>
+            <p>Pick the vector length, the exponent p (the table computes q = p/(p−1) for you) and the kind of vectors:
+                random numbers, or the equality case. With p = 2 you get Cauchy–Schwarz.</p>
+            <div class="ctl c2">
+                <label>Vector length<select id="hN">
+                        <option>4</option>
+                        <option selected>8</option>
+                        <option>15</option>
+                    </select></label>
+                <label>Exponent p<select id="hp">
+                        <option>1.5</option>
+                        <option>2</option>
+                        <option selected>3</option>
+                        <option>4</option>
+                    </select></label>
+                <label>Kind of vectors<select id="hK">
+                        <option value="rand" selected>Random numbers</option>
+                        <option value="eq">Equality case</option>
+                    </select></label>
+                <button id="bH" type="button">Generate vectors</button>
+            </div>
+            <p class="muted" id="st4"></p>
+            <div class="err" id="hm"></div>
+            <div class="box how"><b>How to use it.</b> Choose length, p and kind, then press <b>Generate vectors</b> for
+                new random numbers (they are listed in the first table). <b>Equality case</b> builds y from x so that
+                |y|<sup>q</sup> is proportional to |x|<sup>p</sup>: the ratio in the second table becomes exactly 1.
+                With random numbers it is below 1.</div>
+            <div class="tw" id="hd"></div>
+            <div class="tw" id="ht"></div>
+            <div class="box how"><b>How to read this table.</b> “Left side” is ∑|x<sub>i</sub>y<sub>i</sub>|. “Right
+                side” is the product of the two p-norm and q-norm factors. The inequality says left ≤ right, so the
+                ratio (left/right) is between 0 and 1; the closer to 1, the closer to equality. It reaches 1 when
+                |y<sub>i</sub>|<sup>q</sup> is proportional to |x<sub>i</sub>|<sup>p</sup> (for example p = 2 and y =
+                2x).</div>
+            <div class="box"><b>Summary.</b> Cauchy–Schwarz says |x·y| ≤ ‖x‖‖y‖, with equality only for parallel
+                vectors; it follows because ‖x − ty‖² ≥ 0 for every t. Applied to centered data it gives |cov| ≤
+                σ<sub>X</sub>σ<sub>Y</sub>, hence −1 ≤ r ≤ 1, with |r| = 1 only for perfectly linear data. Hölder is the
+                same idea with exponents p and q, p = q = 2 being Cauchy–Schwarz.</div>
         </section>
 
         <section id="e2a"><span class="tag">EXERCISE 2 · PART 1</span>
@@ -360,22 +632,52 @@
             <p>Setting the three derivatives to zero gives three <b>normal equations</b> (a 3×3 linear system):</p>
             <div class="math">∑y = n·a + b∑x + c∑x²<br>∑xy = a∑x + b∑x² + c∑x³<br>∑x²y = a∑x² + b∑x³ + c∑x⁴</div>
             <p>We only need the sums of powers of x and of x<sup>k</sup>y, then we solve the system. Below we fit three
-                datasets, all with the same method:</p>
+                datasets with the same method. <b>Choose how the data are produced</b> in the panel below the list
+                (nobody has to type numbers one by one). Defaults:</p>
             <ul>
-                <li><b>A</b>: the exam data of the previous homework (x = hours 1…8, y = 50, 55, 54, 63, 66, 65, 74,
-                    79): almost a line.</li>
-                <li><b>B</b>: x = 1…8, y = 40, 58, 70, 78, 84, 86, 85, 80: scores that rise and then flatten and drop
-                    (too much study, tiredness).</li>
+                <li><b>A</b>: the exam data of the previous homework (hours 1…8): almost a line.</li>
+                <li><b>B</b>: scores that rise, flatten and drop (too much study, tiredness).</li>
                 <li><b>C</b>: x = −3…3 and y = x²: a perfect parabola, like the counterexample of the last homework.
                 </li>
             </ul>
+            <div class="ctl c2">
+                <label>Data source<select id="dsrc">
+                        <option value="fixed" selected>Homework data (fixed)</option>
+                        <option value="rand">Random data with noise</option>
+                    </select></label>
+                <label>Points per dataset<select id="dN">
+                        <option>8</option>
+                        <option selected>15</option>
+                        <option>30</option>
+                        <option>60</option>
+                    </select></label>
+                <label>Noise level<select id="dNz">
+                        <option value="0">None</option>
+                        <option value="0.03">Low</option>
+                        <option value="0.08" selected>Medium</option>
+                        <option value="0.15">High</option>
+                    </select></label>
+                <button id="bP" type="button">Generate new data</button>
+            </div>
+            <p class="muted" id="st2"></p>
+            <div class="box how"><b>How to use it.</b> <b>Homework data (fixed)</b> uses the three datasets described
+                above. <b>Random data with noise</b> builds each dataset from its true curve (A: a line, B: a bend, C: y
+                = x²) and adds random scatter: choose how many points and how strong the noise is (as a share of the
+                range of the curve), then press <b>Generate new data</b> for a new random sample. Things to try: with
+                <i>None</i> noise, dataset A is exactly a line, so the parabola gets c = 0 and R² of the parabola equals
+                R² of the line; with <i>High</i> noise and 60 points, look at how little the parabola adds on A but how
+                much it adds on B.</div>
+            <h3>The data used</h3>
+            <div class="tw" id="dt" style="max-height:260px;overflow:auto"></div>
+            <p class="cap">Each row is one point (x, y) of the datasets A, B and C. Scroll to see all rows.</p>
             <div class="tw" id="t3"></div>
             <div class="g3">
                 <div id="p1"></div>
                 <div id="p2"></div>
                 <div id="p3"></div>
             </div>
-            <div class="box how"><b>How to read these charts.</b> Dots are the observations. The blue straight line is
+            <div class="box how"><b>How to read these charts.</b> (With the default data.) Dots are the observations.
+                The blue straight line is
                 the least-squares line; the orange curve is the least-squares parabola. In <b>A</b> the two are almost
                 the same, because the data are nearly straight and c is tiny. In <b>B</b> the line misses the bend (dots
                 are above it in the middle and below at both ends) while the parabola follows them. In <b>C</b> the line
@@ -401,7 +703,8 @@
                 <li><b>The line is a special case.</b> A parabola with c = 0 is a line, so the best parabola can never
                     fit worse than the best line: R²<sub>parabola</sub> ≥ R²<sub>line</sub> always. Adding a term can
                     only help (or leave things unchanged) on the data we have, even when the new term is pure noise.
-                    That is why we also look at the adjusted R² (in dataset A it is <b>lower</b> than the linear one:
+                    That is why we also look at the adjusted R² (with the default dataset A it is <b>lower</b> than the
+                    linear one:
                     the extra bend is not worth it).</li>
                 <li><b>In the linear case R² = r²</b> exactly, a neat shortcut. With a parabola there is no such
                     shortcut: R² must be computed from the residuals (or from the 3×3 system).</li>
@@ -433,7 +736,8 @@
                 generally (ii) the part of x² that is not explained by x (that is, x² minus its own regression line on
                 x) is uncorrelated with y. If that “new information” in x² has zero covariance with y, the quadratic
                 term contributes nothing and SSE does not change.</p>
-            <p><b>Otherwise the inequality is strict.</b> Dataset A is close to the equality (R² barely above r²),
+            <p><b>Otherwise the inequality is strict.</b> With the default values, dataset A is close to the equality
+                (R² barely above r²),
                 dataset B shows a clear gap, and dataset C is the extreme case: r² = 0 (a flat line) but R² = 1 (a
                 perfect parabola). So <b>R² of a parabola is not the square of Pearson’s correlation between x and y</b>
                 in general, because Pearson’s r measures only <i>linear</i> association. It is, however, always the
@@ -450,83 +754,139 @@
                 (mean 1/λ), and the n-th arrival time is Gamma(n, λ) (mean n/λ). The simulation reproduces densities,
                 means, variances and the Poisson counts. We proved it through {S<sub>n</sub> ≤ t} = {N(t) ≥ n},
                 memorylessness and the MGF.</div>
+            <div class="box"><b>Exercise 1.B.</b> Cauchy–Schwarz, |x·y| ≤ ‖x‖‖y‖, follows from ‖x − ty‖² ≥ 0 for all t.
+                It guarantees −1 ≤ r ≤ 1 and shows that |r| = 1 only for perfectly linear data. Hölder’s inequality
+                extends it to exponents p, q with 1/p + 1/q = 1.</div>
             <div class="box"><b>Exercise 2.</b> The parabola is fitted by least squares with a 3×3 normal system. Its R²
                 is never smaller than the linear R², and it equals the squared correlation between y and the fitted ŷ.
                 It coincides with the squared Pearson correlation of x and y only when the curvature is zero, i.e. when
                 the parabola reduces to the line.</div>
+
         </section>
     </main>
+
+
     <script>
         (function () {
-                const $ = id => document.getElementById(id), f = (v, k = 3) => {let s = v.toFixed(k); return /^-0\.?0*$/.test(s) ? s.slice(1) : s};
-                let sd = 12345; const rnd = () => {sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296};
-                const lam = 2, M = 5000, TM = 10; $("M").textContent = M; $("L").textContent = lam;
-                const Ts = [], S3 = [], cnt = new Array(15).fill(0); let path = null, p12 = [];
-                for (let m = 0; m < M; m++) {
-                    let t = 0, k2 = 0, ar = []; for (; ;) {const T = -Math.log(1 - rnd()) / lam; t += T; if (t > TM) break; Ts.push(T); ar.push(t); if (ar.length == 3) S3.push(t)}
-                    ar.forEach(a => {if (a <= 2) k2++}); cnt[Math.min(k2, 14)]++; if (m == 0) path = ar; if (m < M && ar.length > 1) p12.push([ar[0], ar[1] - ar[0]])
-                }
-                const mean = a => a.reduce((x, y) => x + y, 0) / a.length, vr = a => {const m = mean(a); return mean(a.map(v => (v - m) ** 2))};
-                const Fe = t => 1 - Math.exp(-lam * t), Fg = t => {let s = 0, x = lam * t; for (let k = 0; k < 3; k++)s += Math.exp(-x) * x ** k / [1, 1, 2][k]; return 1 - s};
-                const ks = (a, F) => {const s = [...a].sort((x, y) => x - y), n = s.length; let d = 0; s.forEach((v, i) => {d = Math.max(d, Math.abs((i + 1) / n - F(v)), Math.abs(i / n - F(v)))}); return d};
-                function svg(W, H, body) {return `<svg viewBox="0 0 ${W} ${H}" role="img">${body}</svg>`}
-                function axes(W, H, m, x0, x1, y0, y1, xl, yl) {
-                    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); let s = "";
-                    for (let i = 0; i <= 5; i++) {const xv = x0 + (x1 - x0) * i / 5, yv = y0 + (y1 - y0) * i / 5; s += `<line x1="${X(xv)}" x2="${X(xv)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${X(xv)}" y="${H - m.b + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${+xv.toFixed(1)}</text><text x="${m.l - 5}" y="${Y(yv) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${+yv.toFixed(2)}</text>`}
-                    s += `<text x="${(W + m.l) / 2}" y="${H - 3}" text-anchor="middle" font-size="12" fill="var(--ink)">${xl}</text><text transform="translate(11 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)">${yl}</text>`; return {s, X, Y}
-                }
-                const mg = {l: 48, r: 10, t: 10, b: 36};
-                // path
+            const $ = id => document.getElementById(id), sv = (c, v) => document.querySelectorAll("." + c).forEach(e => e.textContent = v);
+            const nf = (v, k = 3) => {if (!isFinite(v)) return "n/a"; let s = v.toFixed(k); return /^-0\.?0*$/.test(s) ? s.slice(1) : s};
+            const mean = a => a.reduce((x, y) => x + y, 0) / a.length, vr = a => {const m = mean(a); return mean(a.map(v => (v - m) ** 2))};
+            const svg = (W, H, b) => `<svg viewBox="0 0 ${W} ${H}" role="img">${b}</svg>`, tk = v => +v.toPrecision(3);
+            const sb = n => String(n).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[d]), parse = s => s.split(/[\s,;]+/).filter(Boolean).map(Number), okv = a => a.length > 0 && a.every(isFinite);
+            let cid = 0; const clip = (W, H, m) => {const id = "k" + cid++; return [`<clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath><g clip-path="url(#${id})">`, "</g>"]};
+            function axes(W, H, m, x0, x1, y0, y1, xl, yl) {
+                const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); let s = "";
+                for (let i = 0; i <= 5; i++) {const xv = x0 + (x1 - x0) * i / 5, yv = y0 + (y1 - y0) * i / 5; s += `<line x1="${X(xv)}" x2="${X(xv)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${X(xv)}" y="${H - m.b + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${tk(xv)}</text><text x="${m.l - 5}" y="${Y(yv) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${tk(yv)}</text>`}
+                s += `<text x="${(W + m.l) / 2}" y="${H - 3}" text-anchor="middle" font-size="12" fill="var(--ink)">${xl}</text><text transform="translate(11 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)">${yl}</text>`; return {s, X, Y}
+            }
+            const mg = {l: 50, r: 10, t: 10, b: 36}; let seed = 12345;
+            // ---------- Exercise 1 ----------
+            function sim() {
+                const lam = Math.min(10, Math.max(.1, +$("iL").value || 2)), M = +$("iM").value, n = Math.min(10, Math.max(1, Math.round(+$("iN").value || 3))), tc = Math.min(20, Math.max(.5, +$("iT").value || 2));
+                $("iL").value = lam; $("iN").value = n; $("iT").value = tc; let st = seed; const rnd = () => {st |= 0; st = st + 0x6D2B79F5 | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296};
+                const mu = lam * tc, K = Math.max(n, 30, Math.ceil(mu + 6 * Math.sqrt(mu) + 10)), kmax = Math.min(40, Math.ceil(mu + 5 * Math.sqrt(mu) + 3)), Ts = [], Sn = [], cnt = new Array(kmax + 1).fill(0), p12 = [], path = [], U0 = [];
+                for (let m = 0; m < M; m++) {let t = 0, k2 = 0, a1 = 0; for (let k = 1; k <= K; k++) {const u = 1 - rnd(), T = -Math.log(u) / lam; t += T; if (k <= 10) Ts.push(T); if (m == 0 && k <= 10) U0.push(u); if (k == 1) a1 = T; if (k == 2) p12.push([a1, T]); if (k == n) Sn.push(t); if (t <= tc) k2++; if (m == 0) path.push(t)} cnt[Math.min(k2, kmax)]++}
+                sv("vT", tc); sv("vMu", nf(mu, 2));
+                $("st1").textContent = `Simulated ${M.toLocaleString()} runs with λ = ${lam}; studying S${sb(n)} and N(${tc}). Random seed used: ${seed}.`;
+                $("smp").innerHTML = `First 8 simulated values of S${sb(n)} (from runs 1 to 8): <b>${Sn.slice(0, 8).map(v => nf(v, 2)).join(", ")}</b>`;
+                $("t0").innerHTML = `<table><thead><tr><th>i</th><th>U<sub>i</sub> (random)</th><th>T<sub>i</sub> = −ln(U<sub>i</sub>)/λ</th><th>S<sub>i</sub> (arrival time)</th></tr></thead><tbody>${U0.map((u, i) => `<tr><td>${i + 1}</td><td>${nf(u, 4)}</td><td>${nf(Ts[i], 4)}</td><td>${nf(path[i], 4)}</td></tr>`).join("")}</tbody></table>`;
+                let fact = 1; for (let j = 2; j < n; j++)fact *= j;
+                const pdfG = t => lam ** n * t ** (n - 1) * Math.exp(-lam * t) / fact, Fe = t => 1 - Math.exp(-lam * t), Fg = t => {let s = 0, x = lam * t, tm = 1; for (let k = 0; k < n; k++) {s += Math.exp(-x) * tm; tm *= x / (k + 1)} return 1 - s};
+                const ks = (a, F) => {const s = [...a].sort((x, y) => x - y), N = s.length; let d = 0; s.forEach((v, i) => {d = Math.max(d, Math.abs((i + 1) / N - F(v)), Math.abs(i / N - F(v)))}); return d};
                 {
-                    const W = 620, H = 260, a = axes(W, H, mg, 0, 5, 0, 12, "time t", "N(t)"); let s = a.s, n = 0, px = 0; const ev = path.filter(v => v <= 5);
-                    ev.forEach(v => {s += `<line x1="${a.X(px)}" x2="${a.X(v)}" y1="${a.Y(n)}" y2="${a.Y(n)}" stroke="var(--blue)" stroke-width="2.5"/><line x1="${a.X(v)}" x2="${a.X(v)}" y1="${a.Y(n)}" y2="${a.Y(n + 1)}" stroke="var(--blue)" stroke-width="2.5"/>`; px = v; n++});
-                    s += `<line x1="${a.X(px)}" x2="${a.X(5)}" y1="${a.Y(n)}" y2="${a.Y(n)}" stroke="var(--blue)" stroke-width="2.5"/><line x1="${a.X(0)}" y1="${a.Y(0)}" x2="${a.X(5)}" y2="${a.Y(10)}" stroke="var(--or)" stroke-dasharray="5 4" stroke-width="2"/>`;
+                    const W = 620, H = 260, tw = 10 / lam, ev = path.filter(v => v <= tw), ym = Math.max(12, ev.length + 2), a = axes(W, H, mg, 0, tw, 0, ym, "time t", "N(t)"); let s = a.s, c = 0, px = 0;
+                    ev.forEach(v => {s += `<line x1="${a.X(px)}" x2="${a.X(v)}" y1="${a.Y(c)}" y2="${a.Y(c)}" stroke="var(--blue)" stroke-width="2.5"/><line x1="${a.X(v)}" x2="${a.X(v)}" y1="${a.Y(c)}" y2="${a.Y(c + 1)}" stroke="var(--blue)" stroke-width="2.5"/>`; px = v; c++});
+                    s += `<line x1="${a.X(px)}" x2="${a.X(tw)}" y1="${a.Y(c)}" y2="${a.Y(c)}" stroke="var(--blue)" stroke-width="2.5"/><line x1="${a.X(0)}" y1="${a.Y(0)}" x2="${a.X(tw)}" y2="${a.Y(10)}" stroke="var(--or)" stroke-dasharray="5 4" stroke-width="2"/>`;
                     $("c0").innerHTML = svg(W, H, s) + `<p class="cap">Blue staircase = one simulated run · orange dashed = average λt</p>`
                 }
-                function hist(el, data, pdf, xmax, bins, xl, ymax, cap) {
-                    const W = 620, H = 300, a = axes(W, H, mg, 0, xmax, 0, ymax, xl, "density"), bw = xmax / bins, h = new Array(bins).fill(0);
+                function hist(el, data, pdf, xmax, ymax, xl, cap) {
+                    const W = 620, H = 300, bins = 30, a = axes(W, H, mg, 0, xmax, 0, ymax, xl, "density"), bw = xmax / bins, h = new Array(bins).fill(0);
                     data.forEach(v => {const i = Math.floor(v / bw); if (i < bins) h[i]++}); let s = a.s;
-                    h.forEach((c, i) => {const d = c / data.length / bw; s += `<rect x="${a.X(i * bw) + 1}" y="${a.Y(d)}" width="${a.X(bw) - a.X(0) - 2}" height="${a.Y(0) - a.Y(d)}" fill="var(--blue)" opacity=".55"/>`});
+                    h.forEach((c, i) => {const d = c / data.length / bw; s += `<rect x="${a.X(i * bw) + 1}" y="${a.Y(Math.min(d, ymax))}" width="${a.X(bw) - a.X(0) - 2}" height="${a.Y(0) - a.Y(Math.min(d, ymax))}" fill="var(--blue)" opacity=".55"/>`});
                     let p = ""; for (let i = 0; i <= 120; i++) {const t = xmax * i / 120; p += `${a.X(t)},${a.Y(pdf(t))} `}
-                    s += `<polyline points="${p}" fill="none" stroke="var(--or)" stroke-width="3"/>`; $(el).innerHTML = svg(W, H, s) + `<p class="cap">${cap}</p>`
+                    $(el).innerHTML = svg(W, H, s + `<polyline points="${p}" fill="none" stroke="var(--or)" stroke-width="3"/>`) + `<p class="cap">${cap}</p>`
                 }
-                hist("c1", Ts, t => lam * Math.exp(-lam * t), 3, 30, "interarrival time T", 2.2, "Blue bars = simulated waiting times · orange curve = λe<sup>−λt</sup>");
-                hist("c2", S3, t => lam ** 3 * t * t * Math.exp(-lam * t) / 2, 5, 30, "third arrival time S₃", 0.7, "Blue bars = simulated S₃ · orange curve = Gamma(3, λ) density");
-                // correlation T1,T2
-                const cr = (() => {const a = p12.map(v => v[0]), b = p12.map(v => v[1]), ma = mean(a), mb = mean(b); let sab = 0; a.forEach((v, i) => sab += (v - ma) * (b[i] - mb)); return sab / p12.length / Math.sqrt(vr(a) * vr(b))})();
+                hist("c1", Ts, t => lam * Math.exp(-lam * t), 5 / lam, lam * 1.1, "interarrival time T", "Blue bars = simulated waiting times · orange curve = λe<sup>−λt</sup>");
+                hist("c2", Sn, pdfG, (n + 5 * Math.sqrt(n) + 2) / lam, (n > 1 ? pdfG((n - 1) / lam) : lam) * 1.2, `arrival time S${sb(n)}`, `Blue bars = simulated S<sub>${n}</sub> · orange curve = Gamma(${n}, ${lam}) density`);
+                const a12 = p12.map(v => v[0]), b12 = p12.map(v => v[1]), ma = mean(a12), mb = mean(b12); let sab = 0; a12.forEach((v, i) => sab += (v - ma) * (b12[i] - mb)); const cr = sab / a12.length / Math.sqrt(vr(a12) * vr(b12));
                 $("t1").innerHTML = `<table><thead><tr><th>Quantity</th><th>Simulated</th><th>Theory</th></tr></thead><tbody>
-<tr><td>Interarrival T: mean</td><td>${f(mean(Ts))}</td><td>1/λ = ${f(1 / lam)}</td></tr>
-<tr><td>Interarrival T: variance</td><td>${f(vr(Ts))}</td><td>1/λ² = ${f(1 / lam ** 2)}</td></tr>
-<tr><td>Interarrival T: KS distance</td><td>${f(ks(Ts, Fe))}</td><td>→ 0</td></tr>
-<tr><td>Arrival S₃: mean</td><td>${f(mean(S3))}</td><td>3/λ = ${f(1.5)}</td></tr>
-<tr><td>Arrival S₃: variance</td><td>${f(vr(S3))}</td><td>3/λ² = ${f(.75)}</td></tr>
-<tr><td>Arrival S₃: KS distance</td><td>${f(ks(S3, Fg))}</td><td>→ 0</td></tr>
-<tr class="tot"><td>Correlation of T₁ and T₂</td><td>${f(cr)}</td><td>0 (independent)</td></tr></tbody></table>`;
-                const lt = lam * 2; $("lt").textContent = lt; let pk = [], r1 = "", r2 = "", r0 = "";
-                for (let k = 0; k <= 10; k++) {let fact = 1; for (let j = 2; j <= k; j++)fact *= j; r0 += `<th>${k}</th>`; r1 += `<td>${f(cnt[k] / M)}</td>`; r2 += `<td>${f(Math.exp(-lt) * lt ** k / fact)}</td>`}
-                $("t2").innerHTML = `<table><thead><tr><th>k</th>${r0}</tr></thead><tbody><tr><td>Simulated</td>${r1}</tr><tr><td>Poisson(${lt})</td>${r2}</tr></tbody></table>`;
-                // regression
-                function solve(A, b) {const n = 3; A = A.map((r, i) => [...r, b[i]]); for (let i = 0; i < n; i++) {let p = i; for (let r = i + 1; r < n; r++)if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;[A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < n; r++)if (r != i) {const q = A[r][i] / A[i][i]; for (let c = i; c <= n; c++)A[r][c] -= q * A[i][c]} } return A.map((r, i) => r[n] / r[i])}
-                function fit(x, y) {
-                    const n = x.length, P = k => x.reduce((s, v) => s + v ** k, 0), Q = k => x.reduce((s, v, i) => s + v ** k * y[i], 0);
-                    const [a, b, c] = solve([[n, P(1), P(2)], [P(1), P(2), P(3)], [P(2), P(3), P(4)]], [Q(0), Q(1), Q(2)]);
-                    const my = mean(y), mx = mean(x); let sxx = 0, sxy = 0, sst = 0; x.forEach((v, i) => {sxx += (v - mx) ** 2; sxy += (v - mx) * (y[i] - my); sst += (y[i] - my) ** 2});
-                    const b1 = sxy / sxx, a1 = my - b1 * mx, e2 = (fn) => x.reduce((s, v, i) => s + (y[i] - fn(v)) ** 2, 0),
-                        sseL = e2(v => a1 + b1 * v), sseQ = e2(v => a + b * v + c * v * v), yh = x.map(v => a + b * v + c * v * v), mh = mean(yh); let syh = 0, shh = 0; yh.forEach((v, i) => {syh += (v - mh) * (y[i] - my); shh += (v - mh) ** 2});
-                    return {x, y, n, a, b, c, a1, b1, sst, sseL, sseQ, r2: sxy ** 2 / (sxx * sst), RL: 1 - sseL / sst, RQ: 1 - sseQ / sst, adjL: 1 - (sseL / (n - 2)) / (sst / (n - 1)), adjQ: 1 - (sseQ / (n - 3)) / (sst / (n - 1)), cyh: syh ** 2 / (shh * sst)}
-                }
-                const xs = [1, 2, 3, 4, 5, 6, 7, 8], xc = [-3, -2, -1, 0, 1, 2, 3];
-                const D = [["A", fit(xs, [50, 55, 54, 63, 66, 65, 74, 79])], ["B", fit(xs, [40, 58, 70, 78, 84, 86, 85, 80])], ["C", fit(xc, xc.map(v => v * v))]];
-                $("t3").innerHTML = `<table><thead><tr><th>Dataset</th><th>Least-squares line</th><th>Least-squares parabola</th></tr></thead><tbody>${D.map(([n, d]) => `<tr><td>${n}</td><td>ŷ = ${f(d.a1, 2)} ${d.b1 < 0 ? "−" : "+"} ${f(Math.abs(d.b1), 2)}·x</td><td>ŷ = ${f(d.a, 2)} ${d.b < 0 ? "−" : "+"} ${f(Math.abs(d.b), 2)}·x ${d.c < 0 ? "−" : "+"} ${f(Math.abs(d.c), 3)}·x²</td></tr>`).join("")}</tbody></table>`;
-                $("t4").innerHTML = `<table><thead><tr><th>Dataset</th><th>r² (x,y)</th><th>R² line</th><th>R² parabola</th><th>Adj. R² line</th><th>Adj. R² parabola</th><th>corr(y,ŷ)² parabola</th></tr></thead><tbody>${D.map(([n, d]) => `<tr><td>${n}</td><td>${f(d.r2)}</td><td>${f(d.RL)}</td><td>${f(d.RQ)}</td><td>${f(d.adjL)}</td><td>${f(d.adjQ)}</td><td>${f(d.cyh)}</td></tr>`).join("")}</tbody></table>`;
+<tr><td>Interarrival T: mean</td><td>${nf(mean(Ts))}</td><td>1/λ = ${nf(1 / lam)}</td></tr>
+<tr><td>Interarrival T: variance</td><td>${nf(vr(Ts))}</td><td>1/λ² = ${nf(1 / lam ** 2)}</td></tr>
+<tr><td>Interarrival T: KS distance</td><td>${nf(ks(Ts, Fe))}</td><td>→ 0</td></tr>
+<tr><td>Arrival S<sub>${n}</sub>: mean</td><td>${nf(mean(Sn))}</td><td>n/λ = ${nf(n / lam)}</td></tr>
+<tr><td>Arrival S<sub>${n}</sub>: variance</td><td>${nf(vr(Sn))}</td><td>n/λ² = ${nf(n / lam ** 2)}</td></tr>
+<tr><td>Arrival S<sub>${n}</sub>: KS distance</td><td>${nf(ks(Sn, Fg))}</td><td>→ 0</td></tr>
+<tr class="tot"><td>Correlation of T₁ and T₂</td><td>${nf(cr)}</td><td>0 (independent)</td></tr></tbody></table>`;
+                let r0 = "", r1 = "", r2 = "", p = Math.exp(-mu); for (let k = 0; k <= kmax; k++) {if (k > 0) p *= mu / k; r0 += `<th>${k}${k == kmax ? "+" : ""}</th>`; r1 += `<td>${nf(cnt[k] / M)}</td>`; r2 += `<td>${nf(p)}</td>`}
+                $("t2").innerHTML = `<table><thead><tr><th>k</th>${r0}</tr></thead><tbody><tr><td>Simulated</td>${r1}</tr><tr><td>Poisson(${nf(mu, 2)})</td>${r2}</tr></tbody></table>`
+            }
+            // ---------- Exercise 2 ----------
+            function solve(A, b) {const n = 3; A = A.map((r, i) => [...r, b[i]]); for (let i = 0; i < n; i++) {let p = i; for (let r = i + 1; r < n; r++)if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;[A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < n; r++)if (r != i) {const q = A[r][i] / A[i][i]; for (let c = i; c <= n; c++)A[r][c] -= q * A[i][c]} } return A.map((r, i) => r[n] / r[i])}
+            function fit(x, y) {
+                const n = x.length, P = k => x.reduce((s, v) => s + v ** k, 0), Q = k => x.reduce((s, v, i) => s + v ** k * y[i], 0);
+                const [a, b, c] = solve([[n, P(1), P(2)], [P(1), P(2), P(3)], [P(2), P(3), P(4)]], [Q(0), Q(1), Q(2)]);
+                const my = mean(y), mx = mean(x); let sxx = 0, sxy = 0, sst = 0; x.forEach((v, i) => {sxx += (v - mx) ** 2; sxy += (v - mx) * (y[i] - my); sst += (y[i] - my) ** 2});
+                const b1 = sxy / sxx, a1 = my - b1 * mx, e2 = fn => x.reduce((s, v, i) => s + (y[i] - fn(v)) ** 2, 0), sseL = e2(v => a1 + b1 * v), sseQ = e2(v => a + b * v + c * v * v), yh = x.map(v => a + b * v + c * v * v), mh = mean(yh); let syh = 0, shh = 0; yh.forEach((v, i) => {syh += (v - mh) * (y[i] - my); shh += (v - mh) ** 2});
+                return {x, y, n, a, b, c, a1, b1, r2: sxy ** 2 / (sxx * sst), RL: 1 - sseL / sst, RQ: 1 - sseQ / sst, adjL: 1 - (sseL / (n - 2)) / (sst / (n - 1)), adjQ: 1 - (sseQ / (n - 3)) / (sst / (n - 1)), cyh: syh ** 2 / (shh * sst)}
+            }
+            let seed2 = 777, seed3 = 4242, seed4 = 99;
+            const mk = s => {let st = s; return () => {st |= 0; st = st + 0x6D2B79F5 | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296}}, gs = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()), r2 = v => Math.round(v * 100) / 100;
+            const SPEC = {A: [1, 8, x => 45 + 4 * x], B: [1, 8, x => 21.2 + 21.4 * x - 1.76 * x * x], C: [-3, 3, x => x * x]}, FIX = {A: [[1, 2, 3, 4, 5, 6, 7, 8], [50, 55, 54, 63, 66, 65, 74, 79]], B: [[1, 2, 3, 4, 5, 6, 7, 8], [40, 58, 70, 78, 84, 86, 85, 80]], C: [[-3, -2, -1, 0, 1, 2, 3], [9, 4, 1, 0, 1, 4, 9]]};
+            function genDS() {
+                const src = $("dsrc").value, N = +$("dN").value, nz = +$("dNz").value, r = mk(seed2), o = {}; $("dN").disabled = $("dNz").disabled = src === "fixed";
+                for (const k of ["A", "B", "C"]) {if (src === "fixed") {o[k] = {x: FIX[k][0], y: FIX[k][1]}; continue} const [a, b, f] = SPEC[k], x = [...Array(N)].map((_, i) => r2(a + (b - a) * i / (N - 1))), fy = x.map(f), sd = nz * (Math.max(...fy) - Math.min(...fy)); o[k] = {x, y: fy.map(v => r2(v + sd * gs(r)))}} return o
+            }
+            function upd2() {
+                const DATA = genDS(), D = ["A", "B", "C"].map(k => [k, fit(DATA[k].x, DATA[k].y)]);
+                $("st2").textContent = $("dsrc").value === "fixed" ? "Using the fixed homework data." : `Generated ${$("dN").value} points per dataset with ${$("dNz").selectedOptions[0].text.toLowerCase()} noise. Random seed used: ${seed2}.`;
+                const L = Math.max(...["A", "B", "C"].map(k => DATA[k].x.length)); let rows = ""; for (let i = 0; i < L; i++)rows += `<tr><td>${i + 1}</td>${["A", "B", "C"].map(k => `<td>${DATA[k].x[i] ?? ""}</td><td>${DATA[k].y[i] ?? ""}</td>`).join("")}</tr>`;
+                $("dt").innerHTML = `<table><thead><tr><th>i</th><th>x A</th><th>y A</th><th>x B</th><th>y B</th><th>x C</th><th>y C</th></tr></thead><tbody>${rows}</tbody></table>`;
+                const sg = v => v < 0 ? "−" : "+";
+                $("t3").innerHTML = `<table><thead><tr><th>Dataset</th><th>Least-squares line</th><th>Least-squares parabola</th></tr></thead><tbody>${D.map(([n, d]) => `<tr><td>${n}</td><td>ŷ = ${nf(d.a1, 2)} ${sg(d.b1)} ${nf(Math.abs(d.b1), 2)}·x</td><td>ŷ = ${nf(d.a, 2)} ${sg(d.b)} ${nf(Math.abs(d.b), 2)}·x ${sg(d.c)} ${nf(Math.abs(d.c), 3)}·x²</td></tr>`).join("")}</tbody></table>`;
+                $("t4").innerHTML = `<table><thead><tr><th>Dataset</th><th>r² (x,y)</th><th>R² line</th><th>R² parabola</th><th>Adj. R² line</th><th>Adj. R² parabola</th><th>corr(y,ŷ)² parabola</th></tr></thead><tbody>${D.map(([n, d]) => `<tr><td>${n}</td><td>${nf(d.r2)}</td><td>${nf(d.RL)}</td><td>${nf(d.RQ)}</td><td>${nf(d.adjL)}</td><td>${nf(d.adjQ)}</td><td>${nf(d.cyh)}</td></tr>`).join("")}</tbody></table>`;
                 D.forEach(([n, d], i) => {
-                    const W = 330, H = 270, lo = Math.min(...d.x) - .5, hi = Math.max(...d.x) + .5, ys = Math.min(...d.y), yb = Math.max(...d.y), pad = (yb - ys) * .15, a = axes(W, H, {l: 42, r: 8, t: 10, b: 34}, lo, hi, ys - pad, yb + pad, "x", "y");
-                    let s = a.s + `<g>`, p = ""; for (let j = 0; j <= 80; j++) {const v = lo + (hi - lo) * j / 80; p += `${a.X(v)},${a.Y(d.a + d.b * v + d.c * v * v)} `}
-                    s += `<line x1="${a.X(lo)}" y1="${a.Y(d.a1 + d.b1 * lo)}" x2="${a.X(hi)}" y2="${a.Y(d.a1 + d.b1 * hi)}" stroke="var(--blue)" stroke-width="2.5"/><polyline points="${p}" fill="none" stroke="var(--or)" stroke-width="2.5"/>`;
+                    const W = 330, H = 270, m = {l: 46, r: 8, t: 10, b: 34}, lo = Math.min(...d.x), hi = Math.max(...d.x), pw = (hi - lo) * .08, ys = Math.min(...d.y), yb = Math.max(...d.y), py = ((yb - ys) || 1) * .15, x0 = lo - pw, x1 = hi + pw, a = axes(W, H, m, x0, x1, ys - py, yb + py, "x", "y"), [c0, c1] = clip(W, H, m);
+                    let p = ""; for (let j = 0; j <= 80; j++) {const v = x0 + (x1 - x0) * j / 80; p += `${a.X(v)},${a.Y(d.a + d.b * v + d.c * v * v)} `}
+                    let s = a.s + c0 + `<line x1="${a.X(x0)}" y1="${a.Y(d.a1 + d.b1 * x0)}" x2="${a.X(x1)}" y2="${a.Y(d.a1 + d.b1 * x1)}" stroke="var(--blue)" stroke-width="2.5"/><polyline points="${p}" fill="none" stroke="var(--or)" stroke-width="2.5"/>`;
                     d.x.forEach((v, j) => {s += `<circle cx="${a.X(v)}" cy="${a.Y(d.y[j])}" r="4.5" fill="var(--ink)"/>`});
-                    $("p" + (i + 1)).innerHTML = svg(W, H, s + "</g>") + `<p class="cap">Dataset ${n}: R² line = ${f(d.RL, 2)}, R² parabola = ${f(d.RQ, 2)}</p>`
-                });
-            })();
+                    $("p" + (i + 1)).innerHTML = svg(W, H, s + c1) + `<p class="cap">Dataset ${n}: R² line = ${nf(d.RL, 2)}, R² parabola = ${nf(d.RQ, 2)}</p>`
+                })
+            }
+            // ---------- Exercise 1.B ----------
+            let CSD = null;
+            function csGen() {
+                const kind = $("cK").value, N = +$("cN").value; $("cN").disabled = kind === "hw"; if (kind === "hw") return {x: [1, 2, 3, 4, 5, 6, 7, 8], y: [50, 55, 54, 63, 66, 65, 74, 79]};
+                const r = mk(seed3), x = [...Array(N)].map((_, i) => i + 1), sdx = Math.sqrt((N * N - 1) / 12), [s, ra] = {perfect: [2, 0], strong: [2, .4], weak: [2, 2], none: [0, 2], neg: [-2, .4]}[kind];
+                return {x, y: x.map(v => r2(1 + s * v + ra * Math.max(Math.abs(s), 1) * sdx * gs(r)))}
+            }
+            function upd3(regen) {
+                if (regen || !CSD) CSD = csGen(); const x = CSD.x, y = CSD.y, e = $("cm");
+                $("st3").textContent = $("cK").value === "hw" ? "Using the exam data of dataset A." : `Generated ${x.length} points (${$("cK").selectedOptions[0].text.toLowerCase()}). Random seed used: ${seed3}.`;
+                $("cd").innerHTML = `<table><tbody><tr><th>x</th>${x.map(v => `<td>${v}</td>`).join("")}</tr><tr><th>y</th>${y.map(v => `<td>${v}</td>`).join("")}</tr></tbody></table>`;
+                const n = x.length, mx = mean(x), my = mean(y); let sxx = 0, syy = 0, sxy = 0, xy = 0, xx = 0, yy = 0; x.forEach((v, i) => {sxx += (v - mx) ** 2; syy += (y[i] - my) ** 2; sxy += (v - mx) * (y[i] - my); xy += v * y[i]; xx += v * v; yy += y[i] * y[i]});
+                if (sxx == 0 || syy == 0) {e.textContent = "Each list must contain at least two different values (otherwise r is undefined)."; return } e.textContent = "";
+                const b = sxy / sxx, h = 2 * Math.sqrt(syy / sxx), t0 = b - h, t1 = b + h, g = t => sxx * t * t - 2 * sxy * t + syy, gm = g(b), W = 620, H = 290, m = {l: 56, r: 12, t: 12, b: 38}, Y1 = Math.max(g(t0), g(t1)), a = axes(W, H, m, t0, t1, 0, Y1, "slope t", "g(t) = squared error"), tt = t0 + (t1 - t0) * $("cs").value / 100;
+                let p = ""; for (let i = 0; i <= 100; i++) {const t = t0 + (t1 - t0) * i / 100; p += `${a.X(t)},${a.Y(g(t))} `}
+                $("cs1").innerHTML = svg(W, H, a.s + `<line x1="${m.l}" x2="${W - m.r}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--ink)"/><polyline points="${p}" fill="none" stroke="var(--blue)" stroke-width="3"/><circle cx="${a.X(b)}" cy="${a.Y(gm)}" r="6" fill="var(--teal)"/><circle cx="${a.X(tt)}" cy="${a.Y(g(tt))}" r="6" fill="var(--or)"/>`) + `<p class="cap">Blue parabola = g(t) · black line = 0 · green dot = minimum at t = S<sub>xy</sub>/S<sub>xx</sub> = ${nf(b)} · orange dot = your slope t = ${nf(tt)}</p>`;
+                $("cs2").innerHTML = `<table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>S<sub>xy</sub> (dot product of centered vectors)</td><td>${nf(sxy)}</td></tr><tr><td>√S<sub>xx</sub> · √S<sub>yy</sub> (product of lengths)</td><td>${nf(Math.sqrt(sxx * syy))}</td></tr><tr><td>g(b) = S<sub>yy</sub>(1 − r²) ≥ 0 (minimum)</td><td>${nf(gm)}</td></tr><tr><td>g(t) at your slope t = ${nf(tt)}</td><td>${nf(g(tt))}</td></tr><tr class="tot"><td>r = S<sub>xy</sub> / (√S<sub>xx</sub> √S<sub>yy</sub>)</td><td>${nf(sxy / Math.sqrt(sxx * syy))}</td></tr><tr><td>Raw vectors: |x·y|</td><td>${nf(Math.abs(xy))}</td></tr><tr><td>Raw vectors: ‖x‖·‖y‖</td><td>${nf(Math.sqrt(xx * yy))}</td></tr></tbody></table>`
+            }
+            let HD = null;
+            function upd4(regen) {
+                const p = +$("hp").value, e = $("hm");
+                if (regen || !HD) {const N = +$("hN").value, r = mk(seed4), x = [...Array(N)].map(() => 1 + Math.floor(r() * 9)); HD = {x, y: $("hK").value === "eq" ? x.map(v => r2(v ** (p - 1))) : [...Array(N)].map(() => 1 + Math.floor(r() * 9))}}
+                const x = HD.x, y = HD.y; e.textContent = "";
+                $("st4").textContent = `${x.length} numbers per vector, p = ${p}, ${$("hK").value === "eq" ? "equality case (y = x^(p−1))" : "random integers from 1 to 9"}. Random seed used: ${seed4}.`;
+                $("hd").innerHTML = `<table><tbody><tr><th>x</th>${x.map(v => `<td>${v}</td>`).join("")}</tr><tr><th>y</th>${y.map(v => `<td>${v}</td>`).join("")}</tr></tbody></table>`;
+                const q = p / (p - 1), L = x.reduce((s, v, i) => s + Math.abs(v * y[i]), 0), A = Math.pow(x.reduce((s, v) => s + Math.abs(v) ** p, 0), 1 / p), B = Math.pow(y.reduce((s, v) => s + Math.abs(v) ** q, 0), 1 / q);
+                $("ht").innerHTML = `<table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>q = p/(p−1)</td><td>${nf(q)}</td></tr><tr><td>Left side ∑|x<sub>i</sub>y<sub>i</sub>|</td><td>${nf(L)}</td></tr><tr><td>(∑|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></td><td>${nf(A)}</td></tr><tr><td>(∑|y<sub>i</sub>|<sup>q</sup>)<sup>1/q</sup></td><td>${nf(B)}</td></tr><tr class="tot"><td>Right side (product of the two)</td><td>${nf(A * B)}</td></tr><tr><td>Ratio left / right (must be ≤ 1)</td><td>${nf(L / (A * B))}</td></tr></tbody></table>`
+            }
+            const rs = () => Math.floor(Math.random() * 1e9);
+            ["iL", "iM", "iN", "iT"].forEach(i => $(i).addEventListener("change", sim)); $("iR").addEventListener("click", () => {seed = rs(); sim()});
+            ["dsrc", "dN", "dNz"].forEach(i => $(i).addEventListener("change", upd2)); $("bP").addEventListener("click", () => {seed2 = rs(); upd2()});
+            ["cK", "cN"].forEach(i => $(i).addEventListener("change", () => upd3(true))); $("bC").addEventListener("click", () => {seed3 = rs(); upd3(true)}); $("cs").addEventListener("input", () => upd3(false));
+            ["hN", "hp", "hK"].forEach(i => $(i).addEventListener("change", () => upd4(true))); $("bH").addEventListener("click", () => {seed4 = rs(); upd4(true)});
+            sim(); upd2(); upd3(true); upd4(true);
+        })();
     </script>
 </body>
 
