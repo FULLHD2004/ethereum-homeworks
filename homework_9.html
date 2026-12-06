@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Poisson Process and Parabolic Regression</title>
+    <style>
+        :root {
+            --bg: #f5f7fc;
+            --ink: #15223a;
+            --muted: #5d6b83;
+            --line: #dfe5ef;
+            --blue: #2759d8;
+            --teal: #087f74;
+            --or: #d9701f;
+            --card: #fff;
+            --soft: #f1f5fc;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0e1424;
+                --ink: #e6ecfa;
+                --muted: #9aa8c4;
+                --line: #27314b;
+                --blue: #7ba2ff;
+                --teal: #4fd1be;
+                --or: #ffab5e;
+                --card: #151d33;
+                --soft: #1b2540;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0e1424;
+            --ink: #e6ecfa;
+            --muted: #9aa8c4;
+            --line: #27314b;
+            --blue: #7ba2ff;
+            --teal: #4fd1be;
+            --or: #ffab5e;
+            --card: #151d33;
+            --soft: #1b2540;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.65 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif
+        }
+
+        .wrap {
+            max-width: 1000px;
+            margin: auto;
+            padding: 0 20px
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #101b36, #1d3d82);
+            color: #fff;
+            padding: 44px 0 36px
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            line-height: 1.15;
+            margin: 10px 0
+        }
+
+        .hero p {
+            color: #d9e5ff;
+            max-width: 740px
+        }
+
+        .eyebrow {
+            font-size: .78rem;
+            letter-spacing: .15em;
+            font-weight: 800;
+            color: #a6d9ff
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid #ffffff66;
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: .88rem
+        }
+
+        section {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: clamp(18px, 4vw, 32px);
+            margin: 20px 0
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            line-height: 1.25;
+            margin: 0 0 12px
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin: 22px 0 6px
+        }
+
+        .tag {
+            display: inline-block;
+            color: var(--blue);
+            background: var(--soft);
+            border-radius: 30px;
+            font-size: .75rem;
+            font-weight: 800;
+            padding: 4px 11px;
+            margin-bottom: 10px
+        }
+
+        .math {
+            overflow-x: auto;
+            background: var(--soft);
+            border-left: 4px solid var(--blue);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 0 10px 10px 0;
+            font: 1.05rem Georgia, serif;
+            white-space: nowrap
+        }
+
+        .box {
+            padding: 14px 18px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--teal);
+            border-radius: 12px;
+            margin: 16px 0
+        }
+
+        .box b:first-child {
+            color: var(--teal)
+        }
+
+        .how {
+            border-left-color: var(--or)
+        }
+
+        .how b:first-child {
+            color: var(--or)
+        }
+
+        .tw {
+            overflow-x: auto;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: .92rem
+        }
+
+        th,
+        td {
+            border: 1px solid var(--line);
+            padding: 6px 10px;
+            text-align: center;
+            white-space: nowrap
+        }
+
+        th {
+            background: var(--soft)
+        }
+
+        tr.tot td {
+            font-weight: 700;
+            background: var(--soft)
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 14px
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            display: block
+        }
+
+        .cap {
+            font-size: .88rem;
+            color: var(--muted);
+            text-align: center;
+            margin: 2px 0 0
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hero">
+        <div class="wrap"><span class="eyebrow">Statistics · Homework 9</span>
+            <h1>Poisson Process and Parabolic Regression</h1>
+            <p>Exercise 1: simulate a Poisson process, compare what we see with the theory, and prove the theory.
+                Exercise 2: fit a parabola instead of a line and understand what R² really means.</p>
+            <nav><a href="#e1a">1.1 The process</a><a href="#e1b">1.2 Simulation</a><a href="#e1c">1.3 Proofs</a><a
+                    href="#e2a">2.1 Parabola fit</a><a href="#e2b">2.2 R²</a><a href="#e2c">2.3 R² vs r²</a><a
+                    href="#e3">Conclusions</a></nav>
+        </div>
+    </header>
+    <main class="wrap">
+
+        <section id="e1a"><span class="tag">EXERCISE 1 · PART 1</span>
+            <h2>What is a Poisson process?</h2>
+            <p>Imagine customers entering a shop, phone calls reaching a call centre, or radioactive atoms decaying.
+                Events happen at <b>random moments</b>, one at a time, with no memory. A <b>Poisson process with rate
+                    λ</b> counts them: N(t) = number of events in the time interval [0, t]. The rate λ is the average
+                number of events per unit of time (here λ = 2 per minute, say).</p>
+            <p>The process is defined by three rules:</p>
+            <ul>
+                <li>N(0) = 0 (we start counting from zero).</li>
+                <li><b>Independent increments:</b> the numbers of events in disjoint time windows do not influence each
+                    other.</li>
+                <li><b>Stationary Poisson increments:</b> in any window of length t the number of events is Poisson with
+                    mean λt, i.e. P(N(t) = k) = e<sup>−λt</sup>(λt)<sup>k</sup>/k!.</li>
+            </ul>
+            <p>Two sequences of random times describe the same process:</p>
+            <ul>
+                <li><b>Arrival times</b> S<sub>1</sub> &lt; S<sub>2</sub> &lt; … : the instant when the 1st, 2nd, …
+                    event happens.</li>
+                <li><b>Interarrival times</b> T<sub>i</sub> = S<sub>i</sub> − S<sub>i−1</sub> : the waiting time between
+                    two consecutive events (with S<sub>0</sub> = 0).</li>
+            </ul>
+            <div class="box"><b>Theoretical results we will check and prove.</b> (A) The interarrival times
+                T<sub>1</sub>, T<sub>2</sub>, … are independent and all <b>Exponential(λ)</b>, with density
+                λe<sup>−λt</sup>, mean 1/λ and variance 1/λ². (B) The n-th arrival time S<sub>n</sub> = T<sub>1</sub> +
+                … + T<sub>n</sub> has a <b>Gamma(n, λ)</b> (also called Erlang) distribution, with density
+                λ<sup>n</sup>t<sup>n−1</sup>e<sup>−λt</sup>/(n−1)!, mean n/λ and variance n/λ².</div>
+        </section>
+
+        <section id="e1b"><span class="tag">EXERCISE 1 · PART 2</span>
+            <h2>The simulation and what it shows</h2>
+            <h3>How the process is simulated</h3>
+            <p>A computer can only generate uniform random numbers U in (0,1). To get an exponential waiting time we use
+                the <b>inverse transform</b>: T = −ln(U)/λ (proved in Part 3). The algorithm is:</p>
+            <div class="math">1) draw U<sub>1</sub>, U<sub>2</sub>, … &nbsp;2) T<sub>i</sub> = −ln(U<sub>i</sub>)/λ
+                &nbsp;3) S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub></div>
+            <p>We repeat this for <b id="M"></b> independent “runs” of the process (each run simulated up to time 10)
+                with λ = <b id="L"></b>. A <b>run</b> is one complete realization: one list of arrival times.</p>
+            <h3>One single run</h3>
+            <div id="c0"></div>
+            <div class="box how"><b>How to read this chart.</b> The horizontal axis is time; the vertical axis is N(t),
+                the number of events so far. The line is a staircase: it is flat while we wait and jumps up by 1 exactly
+                at each arrival time S<sub>n</sub>. The length of each flat step is an interarrival time T<sub>n</sub>.
+                The dashed line is the average behaviour λt: a single run wiggles around it.</div>
+            <h3>Interarrival times: empirical vs Exponential</h3>
+            <div id="c1"></div>
+            <div class="box how"><b>How to read this chart.</b> The bars form a <i>histogram</i>: we cut the time axis
+                into small intervals and draw each bar so that its <b>area</b> equals the fraction of observed waiting
+                times falling in that interval (so the bar height is an empirical density). The orange curve is the
+                theoretical density λe<sup>−λt</sup>. If the theory is right, the bars should follow the curve: many
+                short waits, few long ones, with the highest point at t = 0. The bars hug the curve, which supports
+                result (A).</div>
+            <h3>Arrival times: empirical vs Gamma</h3>
+            <div id="c2"></div>
+            <div class="box how"><b>How to read this chart.</b> Same reading as before, but now each observation is the
+                time of the <b>3rd arrival</b> S<sub>3</sub> in one run. The orange curve is the Gamma(3, λ) density. It
+                starts at 0 (the 3rd event cannot be instantaneous), rises to a peak around (n−1)/λ = 1 and then decays
+                on the right. The match confirms result (B).</div>
+            <h3>Numbers behind the charts</h3>
+            <div class="tw" id="t1"></div>
+            <p>“Mean” and “Variance” are computed from the simulated values and compared with the theoretical ones. The
+                <b>KS distance</b> is the largest vertical gap between the empirical cumulative distribution and the
+                theoretical one: values near 0 (roughly 0.02 or less here) mean an excellent fit. The correlation
+                between T<sub>1</sub> and T<sub>2</sub> should be about 0 because interarrival times are independent.
+            </p>
+            <h3>Check of the counts N(2)</h3>
+            <div class="tw" id="t2"></div>
+            <p>Each row is a possible number of events k in the first 2 time units. The first row of numbers is the
+                fraction of runs that had exactly k events; the second is the Poisson probability
+                e<sup>−λt</sup>(λt)<sup>k</sup>/k! with λt = <span id="lt"></span>. They should be very close, which
+                agrees with the third rule of the definition.</p>
+        </section>
+
+        <section id="e1c"><span class="tag">EXERCISE 1 · PART 3</span>
+            <h2>Proofs of the theoretical results</h2>
+            <h3>Step 0: the key link between counts and times</h3>
+            <p>The n-th event has happened by time t if and only if at least n events occurred in [0, t]:</p>
+            <div class="math">{S<sub>n</sub> ≤ t} = {N(t) ≥ n} &nbsp;&nbsp; and in particular &nbsp;&nbsp;
+                {T<sub>1</sub> &gt; t} = {N(t) = 0}</div>
+            <h3>Proof of (A): interarrival times are Exponential(λ)</h3>
+            <div class="math">P(T<sub>1</sub> &gt; t) = P(N(t) = 0) = e<sup>−λt</sup>(λt)<sup>0</sup>/0! =
+                e<sup>−λt</sup></div>
+            <p>So F(t) = P(T<sub>1</sub> ≤ t) = 1 − e<sup>−λt</sup> for t ≥ 0, which is exactly the Exponential(λ)
+                distribution function; differentiating gives the density λe<sup>−λt</sup>.</p>
+            <p><b>Why T<sub>2</sub>, T<sub>3</sub>, … are the same and independent.</b> Fix the moment S<sub>1</sub> =
+                s. After s, the process restarts: by independent and stationary increments, the events in (s, s+t]
+                behave like a brand-new Poisson process, whatever happened in [0, s]. Hence P(T<sub>2</sub> &gt; t |
+                S<sub>1</sub> = s) = P(N(s+t) − N(s) = 0) = e<sup>−λt</sup>, which does not depend on s. A conditional
+                law that does not depend on the past means T<sub>2</sub> is independent of T<sub>1</sub> and has the
+                same Exponential(λ) law. Repeating the argument gives all the T<sub>i</sub>. ∎</p>
+            <p><b>Mean and variance.</b> E[T] = ∫<sub>0</sub><sup>∞</sup> t·λe<sup>−λt</sup>dt = 1/λ and E[T²] = 2/λ²,
+                so Var(T) = 2/λ² − 1/λ² = 1/λ². (Intuition: a higher rate means shorter waits.)</p>
+            <h3>Proof of the inverse transform used in the simulation</h3>
+            <p>If U is uniform on (0,1) and T = −ln(U)/λ, then P(T &gt; t) = P(−ln U &gt; λt) = P(U &lt;
+                e<sup>−λt</sup>) = e<sup>−λt</sup>. This is the Exponential(λ) tail, so T has the right law. ∎</p>
+            <h3>Proof of (B): the arrival time S<sub>n</sub> is Gamma(n, λ)</h3>
+            <p><b>Method 1 (counts).</b> By Step 0 and the Poisson formula:</p>
+            <div class="math">P(S<sub>n</sub> ≤ t) = P(N(t) ≥ n) = ∑<sub>k≥n</sub> e<sup>−λt</sup>(λt)<sup>k</sup>/k!
+            </div>
+            <p>Differentiate in t. The derivative of each term is λe<sup>−λt</sup>[(λt)<sup>k−1</sup>/(k−1)! −
+                (λt)<sup>k</sup>/k!], and the sum <b>telescopes</b> (each negative piece cancels the positive piece of
+                the next term), leaving only the first one:</p>
+            <div class="math">f<sub>S<sub>n</sub></sub>(t) = λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n−1)! =
+                λ<sup>n</sup>t<sup>n−1</sup>e<sup>−λt</sup>/(n−1)! &nbsp;(t ≥ 0)</div>
+            <p>This is the Gamma(n, λ) density. ∎</p>
+            <p><b>Method 2 (sum of exponentials).</b> The moment generating function of an Exponential(λ) is
+                E[e<sup>sT</sup>] = λ/(λ − s) for s &lt; λ. Since S<sub>n</sub> is a sum of n independent copies, its
+                MGF is the product: (λ/(λ − s))<sup>n</sup>, which is the MGF of a Gamma(n, λ). MGFs identify the
+                distribution uniquely. ∎</p>
+            <p><b>Mean and variance.</b> By independence, E[S<sub>n</sub>] = n/λ and Var(S<sub>n</sub>) = n/λ². For n =
+                3 and λ = 2: mean 1.5, variance 0.75, as in the table above.</p>
+        </section>
+
+        <section id="e2a"><span class="tag">EXERCISE 2 · PART 1</span>
+            <h2>Regression with a parabola</h2>
+            <p>With a line we predict ŷ = a + b·x. Now we allow a <b>bend</b>: ŷ = a + b·x + c·x². The coefficient c
+                controls the curvature (c &gt; 0: U-shape, c &lt; 0: ∩-shape, c = 0: back to a straight line). The
+                criterion is the same: <b>least squares</b>, i.e. minimize the sum of squared vertical errors</p>
+            <div class="math">S(a,b,c) = ∑ (y<sub>i</sub> − a − b·x<sub>i</sub> − c·x<sub>i</sub>²)²</div>
+            <p>Setting the three derivatives to zero gives three <b>normal equations</b> (a 3×3 linear system):</p>
+            <div class="math">∑y = n·a + b∑x + c∑x²<br>∑xy = a∑x + b∑x² + c∑x³<br>∑x²y = a∑x² + b∑x³ + c∑x⁴</div>
+            <p>We only need the sums of powers of x and of x<sup>k</sup>y, then we solve the system. Below we fit three
+                datasets, all with the same method:</p>
+            <ul>
+                <li><b>A</b>: the exam data of the previous homework (x = hours 1…8, y = 50, 55, 54, 63, 66, 65, 74,
+                    79): almost a line.</li>
+                <li><b>B</b>: x = 1…8, y = 40, 58, 70, 78, 84, 86, 85, 80: scores that rise and then flatten and drop
+                    (too much study, tiredness).</li>
+                <li><b>C</b>: x = −3…3 and y = x²: a perfect parabola, like the counterexample of the last homework.
+                </li>
+            </ul>
+            <div class="tw" id="t3"></div>
+            <div class="g3">
+                <div id="p1"></div>
+                <div id="p2"></div>
+                <div id="p3"></div>
+            </div>
+            <div class="box how"><b>How to read these charts.</b> Dots are the observations. The blue straight line is
+                the least-squares line; the orange curve is the least-squares parabola. In <b>A</b> the two are almost
+                the same, because the data are nearly straight and c is tiny. In <b>B</b> the line misses the bend (dots
+                are above it in the middle and below at both ends) while the parabola follows them. In <b>C</b> the line
+                is flat and useless, while the parabola passes through every point.</div>
+        </section>
+
+        <section id="e2b"><span class="tag">EXERCISE 2 · PART 2</span>
+            <h2>The coefficient of determination R²</h2>
+            <p>Let ȳ be the mean of y. We split the total variability of y into two parts:</p>
+            <div class="math">SST = ∑(y<sub>i</sub> − ȳ)² &nbsp;(total) &nbsp;&nbsp; SSE = ∑(y<sub>i</sub> −
+                ŷ<sub>i</sub>)² &nbsp;(left unexplained) &nbsp;&nbsp; SSR = SST − SSE &nbsp;(explained)</div>
+            <div class="math">R² = 1 − SSE/SST = SSR/SST</div>
+            <p>R² is the <b>share of the variability of Y explained by the fitted curve</b>: 0 means “no better than
+                always guessing ȳ”, 1 means “all points exactly on the curve”.</p>
+            <div class="tw" id="t4"></div>
+            <p><b>How to read the table.</b> Each row is a dataset. “r²” is the square of Pearson’s correlation between
+                x and y. “R² line” and “R² parabola” are computed with the formula above. “Adj. R² parabola” is the
+                <i>adjusted</i> R², 1 − (SSE/(n−3))/(SST/(n−1)), which punishes the extra parameter. The last column is
+                the square of the Pearson correlation between the observed y and the fitted values ŷ of the parabola.
+            </p>
+            <h3>Differences from the linear case</h3>
+            <ul>
+                <li><b>The line is a special case.</b> A parabola with c = 0 is a line, so the best parabola can never
+                    fit worse than the best line: R²<sub>parabola</sub> ≥ R²<sub>line</sub> always. Adding a term can
+                    only help (or leave things unchanged) on the data we have, even when the new term is pure noise.
+                    That is why we also look at the adjusted R² (in dataset A it is <b>lower</b> than the linear one:
+                    the extra bend is not worth it).</li>
+                <li><b>In the linear case R² = r²</b> exactly, a neat shortcut. With a parabola there is no such
+                    shortcut: R² must be computed from the residuals (or from the 3×3 system).</li>
+                <li><b>No sign.</b> r tells us whether the link goes up or down; R² is always between 0 and 1, and for a
+                    parabola “up or down” is not even defined (the curve goes both ways).</li>
+                <li><b>Interpretation of coefficients</b> is harder: b is no longer “the effect of one extra unit of x”,
+                    because the effect depends on where we are on the curve (the slope is b + 2c·x).</li>
+            </ul>
+        </section>
+
+        <section id="e2c"><span class="tag">EXERCISE 2 · PART 3</span>
+            <h2>When does R² coincide with the square of Pearson’s r?</h2>
+            <h3>1) Always true: R² equals the squared correlation between y and ŷ</h3>
+            <p>This holds for any least-squares fit that includes the intercept a. Two facts come from the normal
+                equations: ∑e<sub>i</sub> = 0 and ∑e<sub>i</sub>ŷ<sub>i</sub> = 0 (residuals e<sub>i</sub> =
+                y<sub>i</sub> − ŷ<sub>i</sub> are orthogonal to the fit). Then:</p>
+            <div class="math">SST = SSR + SSE &nbsp;&nbsp; and &nbsp;&nbsp; S<sub>yŷ</sub> = ∑(ŷ − ȳ)(y − ȳ) = ∑(ŷ − ȳ)²
+                = SSR</div>
+            <div class="math">r²<sub>y,ŷ</sub> = S<sub>yŷ</sub>² / (SST · SSR) = SSR²/(SST·SSR) = SSR/SST = R²</div>
+            <p>(In the first identity, ȳ is also the mean of ŷ.) The last column of the previous table confirms it
+                numerically. ∎</p>
+            <h3>2) Not always true: R² equals r² between x and y only if the parabola is a line</h3>
+            <p>For the line we have R²<sub>line</sub> = r²<sub>xy</sub> (this is the case in the previous homework). For
+                the parabola:</p>
+            <div class="math">R²<sub>parabola</sub> ≥ R²<sub>line</sub> = r²<sub>xy</sub>, &nbsp; with equality ⟺ c = 0
+            </div>
+            <p><b>Conditions for equality.</b> The two coincide exactly when the best parabola is just the best line,
+                i.e. when the fitted curvature is c = 0. This happens when (i) the data lie exactly on a line, or more
+                generally (ii) the part of x² that is not explained by x (that is, x² minus its own regression line on
+                x) is uncorrelated with y. If that “new information” in x² has zero covariance with y, the quadratic
+                term contributes nothing and SSE does not change.</p>
+            <p><b>Otherwise the inequality is strict.</b> Dataset A is close to the equality (R² barely above r²),
+                dataset B shows a clear gap, and dataset C is the extreme case: r² = 0 (a flat line) but R² = 1 (a
+                perfect parabola). So <b>R² of a parabola is not the square of Pearson’s correlation between x and y</b>
+                in general, because Pearson’s r measures only <i>linear</i> association. It is, however, always the
+                square of the correlation between y and the <i>fitted</i> values.</p>
+            <div class="box"><b>Special case.</b> If we use the single regressor z = x² (a “parabola without the linear
+                term”, ŷ = a + c·z), it is again a straight-line regression, now in the variable z, and R² =
+                r²<sub>z,y</sub> exactly. So R² = r² holds whenever the model has <i>one</i> explanatory variable, and
+                fails to equal r²<sub>xy</sub> once the model uses both x and x².</div>
+        </section>
+
+        <section id="e3">
+            <h2>Conclusions</h2>
+            <div class="box"><b>Exercise 1.</b> Interarrival times of a Poisson process are independent Exponential(λ)
+                (mean 1/λ), and the n-th arrival time is Gamma(n, λ) (mean n/λ). The simulation reproduces densities,
+                means, variances and the Poisson counts. We proved it through {S<sub>n</sub> ≤ t} = {N(t) ≥ n},
+                memorylessness and the MGF.</div>
+            <div class="box"><b>Exercise 2.</b> The parabola is fitted by least squares with a 3×3 normal system. Its R²
+                is never smaller than the linear R², and it equals the squared correlation between y and the fitted ŷ.
+                It coincides with the squared Pearson correlation of x and y only when the curvature is zero, i.e. when
+                the parabola reduces to the line.</div>
+        </section>
+    </main>
+    <script>
+        (function () {
+                const $ = id => document.getElementById(id), f = (v, k = 3) => {let s = v.toFixed(k); return /^-0\.?0*$/.test(s) ? s.slice(1) : s};
+                let sd = 12345; const rnd = () => {sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296};
+                const lam = 2, M = 5000, TM = 10; $("M").textContent = M; $("L").textContent = lam;
+                const Ts = [], S3 = [], cnt = new Array(15).fill(0); let path = null, p12 = [];
+                for (let m = 0; m < M; m++) {
+                    let t = 0, k2 = 0, ar = []; for (; ;) {const T = -Math.log(1 - rnd()) / lam; t += T; if (t > TM) break; Ts.push(T); ar.push(t); if (ar.length == 3) S3.push(t)}
+                    ar.forEach(a => {if (a <= 2) k2++}); cnt[Math.min(k2, 14)]++; if (m == 0) path = ar; if (m < M && ar.length > 1) p12.push([ar[0], ar[1] - ar[0]])
+                }
+                const mean = a => a.reduce((x, y) => x + y, 0) / a.length, vr = a => {const m = mean(a); return mean(a.map(v => (v - m) ** 2))};
+                const Fe = t => 1 - Math.exp(-lam * t), Fg = t => {let s = 0, x = lam * t; for (let k = 0; k < 3; k++)s += Math.exp(-x) * x ** k / [1, 1, 2][k]; return 1 - s};
+                const ks = (a, F) => {const s = [...a].sort((x, y) => x - y), n = s.length; let d = 0; s.forEach((v, i) => {d = Math.max(d, Math.abs((i + 1) / n - F(v)), Math.abs(i / n - F(v)))}); return d};
+                function svg(W, H, body) {return `<svg viewBox="0 0 ${W} ${H}" role="img">${body}</svg>`}
+                function axes(W, H, m, x0, x1, y0, y1, xl, yl) {
+                    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); let s = "";
+                    for (let i = 0; i <= 5; i++) {const xv = x0 + (x1 - x0) * i / 5, yv = y0 + (y1 - y0) * i / 5; s += `<line x1="${X(xv)}" x2="${X(xv)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${X(xv)}" y="${H - m.b + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${+xv.toFixed(1)}</text><text x="${m.l - 5}" y="${Y(yv) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${+yv.toFixed(2)}</text>`}
+                    s += `<text x="${(W + m.l) / 2}" y="${H - 3}" text-anchor="middle" font-size="12" fill="var(--ink)">${xl}</text><text transform="translate(11 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)">${yl}</text>`; return {s, X, Y}
+                }
+                const mg = {l: 48, r: 10, t: 10, b: 36};
+                // path
+                {
+                    const W = 620, H = 260, a = axes(W, H, mg, 0, 5, 0, 12, "time t", "N(t)"); let s = a.s, n = 0, px = 0; const ev = path.filter(v => v <= 5);
+                    ev.forEach(v => {s += `<line x1="${a.X(px)}" x2="${a.X(v)}" y1="${a.Y(n)}" y2="${a.Y(n)}" stroke="var(--blue)" stroke-width="2.5"/><line x1="${a.X(v)}" x2="${a.X(v)}" y1="${a.Y(n)}" y2="${a.Y(n + 1)}" stroke="var(--blue)" stroke-width="2.5"/>`; px = v; n++});
+                    s += `<line x1="${a.X(px)}" x2="${a.X(5)}" y1="${a.Y(n)}" y2="${a.Y(n)}" stroke="var(--blue)" stroke-width="2.5"/><line x1="${a.X(0)}" y1="${a.Y(0)}" x2="${a.X(5)}" y2="${a.Y(10)}" stroke="var(--or)" stroke-dasharray="5 4" stroke-width="2"/>`;
+                    $("c0").innerHTML = svg(W, H, s) + `<p class="cap">Blue staircase = one simulated run · orange dashed = average λt</p>`
+                }
+                function hist(el, data, pdf, xmax, bins, xl, ymax, cap) {
+                    const W = 620, H = 300, a = axes(W, H, mg, 0, xmax, 0, ymax, xl, "density"), bw = xmax / bins, h = new Array(bins).fill(0);
+                    data.forEach(v => {const i = Math.floor(v / bw); if (i < bins) h[i]++}); let s = a.s;
+                    h.forEach((c, i) => {const d = c / data.length / bw; s += `<rect x="${a.X(i * bw) + 1}" y="${a.Y(d)}" width="${a.X(bw) - a.X(0) - 2}" height="${a.Y(0) - a.Y(d)}" fill="var(--blue)" opacity=".55"/>`});
+                    let p = ""; for (let i = 0; i <= 120; i++) {const t = xmax * i / 120; p += `${a.X(t)},${a.Y(pdf(t))} `}
+                    s += `<polyline points="${p}" fill="none" stroke="var(--or)" stroke-width="3"/>`; $(el).innerHTML = svg(W, H, s) + `<p class="cap">${cap}</p>`
+                }
+                hist("c1", Ts, t => lam * Math.exp(-lam * t), 3, 30, "interarrival time T", 2.2, "Blue bars = simulated waiting times · orange curve = λe<sup>−λt</sup>");
+                hist("c2", S3, t => lam ** 3 * t * t * Math.exp(-lam * t) / 2, 5, 30, "third arrival time S₃", 0.7, "Blue bars = simulated S₃ · orange curve = Gamma(3, λ) density");
+                // correlation T1,T2
+                const cr = (() => {const a = p12.map(v => v[0]), b = p12.map(v => v[1]), ma = mean(a), mb = mean(b); let sab = 0; a.forEach((v, i) => sab += (v - ma) * (b[i] - mb)); return sab / p12.length / Math.sqrt(vr(a) * vr(b))})();
+                $("t1").innerHTML = `<table><thead><tr><th>Quantity</th><th>Simulated</th><th>Theory</th></tr></thead><tbody>
+<tr><td>Interarrival T: mean</td><td>${f(mean(Ts))}</td><td>1/λ = ${f(1 / lam)}</td></tr>
+<tr><td>Interarrival T: variance</td><td>${f(vr(Ts))}</td><td>1/λ² = ${f(1 / lam ** 2)}</td></tr>
+<tr><td>Interarrival T: KS distance</td><td>${f(ks(Ts, Fe))}</td><td>→ 0</td></tr>
+<tr><td>Arrival S₃: mean</td><td>${f(mean(S3))}</td><td>3/λ = ${f(1.5)}</td></tr>
+<tr><td>Arrival S₃: variance</td><td>${f(vr(S3))}</td><td>3/λ² = ${f(.75)}</td></tr>
+<tr><td>Arrival S₃: KS distance</td><td>${f(ks(S3, Fg))}</td><td>→ 0</td></tr>
+<tr class="tot"><td>Correlation of T₁ and T₂</td><td>${f(cr)}</td><td>0 (independent)</td></tr></tbody></table>`;
+                const lt = lam * 2; $("lt").textContent = lt; let pk = [], r1 = "", r2 = "", r0 = "";
+                for (let k = 0; k <= 10; k++) {let fact = 1; for (let j = 2; j <= k; j++)fact *= j; r0 += `<th>${k}</th>`; r1 += `<td>${f(cnt[k] / M)}</td>`; r2 += `<td>${f(Math.exp(-lt) * lt ** k / fact)}</td>`}
+                $("t2").innerHTML = `<table><thead><tr><th>k</th>${r0}</tr></thead><tbody><tr><td>Simulated</td>${r1}</tr><tr><td>Poisson(${lt})</td>${r2}</tr></tbody></table>`;
+                // regression
+                function solve(A, b) {const n = 3; A = A.map((r, i) => [...r, b[i]]); for (let i = 0; i < n; i++) {let p = i; for (let r = i + 1; r < n; r++)if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;[A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < n; r++)if (r != i) {const q = A[r][i] / A[i][i]; for (let c = i; c <= n; c++)A[r][c] -= q * A[i][c]} } return A.map((r, i) => r[n] / r[i])}
+                function fit(x, y) {
+                    const n = x.length, P = k => x.reduce((s, v) => s + v ** k, 0), Q = k => x.reduce((s, v, i) => s + v ** k * y[i], 0);
+                    const [a, b, c] = solve([[n, P(1), P(2)], [P(1), P(2), P(3)], [P(2), P(3), P(4)]], [Q(0), Q(1), Q(2)]);
+                    const my = mean(y), mx = mean(x); let sxx = 0, sxy = 0, sst = 0; x.forEach((v, i) => {sxx += (v - mx) ** 2; sxy += (v - mx) * (y[i] - my); sst += (y[i] - my) ** 2});
+                    const b1 = sxy / sxx, a1 = my - b1 * mx, e2 = (fn) => x.reduce((s, v, i) => s + (y[i] - fn(v)) ** 2, 0),
+                        sseL = e2(v => a1 + b1 * v), sseQ = e2(v => a + b * v + c * v * v), yh = x.map(v => a + b * v + c * v * v), mh = mean(yh); let syh = 0, shh = 0; yh.forEach((v, i) => {syh += (v - mh) * (y[i] - my); shh += (v - mh) ** 2});
+                    return {x, y, n, a, b, c, a1, b1, sst, sseL, sseQ, r2: sxy ** 2 / (sxx * sst), RL: 1 - sseL / sst, RQ: 1 - sseQ / sst, adjL: 1 - (sseL / (n - 2)) / (sst / (n - 1)), adjQ: 1 - (sseQ / (n - 3)) / (sst / (n - 1)), cyh: syh ** 2 / (shh * sst)}
+                }
+                const xs = [1, 2, 3, 4, 5, 6, 7, 8], xc = [-3, -2, -1, 0, 1, 2, 3];
+                const D = [["A", fit(xs, [50, 55, 54, 63, 66, 65, 74, 79])], ["B", fit(xs, [40, 58, 70, 78, 84, 86, 85, 80])], ["C", fit(xc, xc.map(v => v * v))]];
+                $("t3").innerHTML = `<table><thead><tr><th>Dataset</th><th>Least-squares line</th><th>Least-squares parabola</th></tr></thead><tbody>${D.map(([n, d]) => `<tr><td>${n}</td><td>ŷ = ${f(d.a1, 2)} ${d.b1 < 0 ? "−" : "+"} ${f(Math.abs(d.b1), 2)}·x</td><td>ŷ = ${f(d.a, 2)} ${d.b < 0 ? "−" : "+"} ${f(Math.abs(d.b), 2)}·x ${d.c < 0 ? "−" : "+"} ${f(Math.abs(d.c), 3)}·x²</td></tr>`).join("")}</tbody></table>`;
+                $("t4").innerHTML = `<table><thead><tr><th>Dataset</th><th>r² (x,y)</th><th>R² line</th><th>R² parabola</th><th>Adj. R² line</th><th>Adj. R² parabola</th><th>corr(y,ŷ)² parabola</th></tr></thead><tbody>${D.map(([n, d]) => `<tr><td>${n}</td><td>${f(d.r2)}</td><td>${f(d.RL)}</td><td>${f(d.RQ)}</td><td>${f(d.adjL)}</td><td>${f(d.adjQ)}</td><td>${f(d.cyh)}</td></tr>`).join("")}</tbody></table>`;
+                D.forEach(([n, d], i) => {
+                    const W = 330, H = 270, lo = Math.min(...d.x) - .5, hi = Math.max(...d.x) + .5, ys = Math.min(...d.y), yb = Math.max(...d.y), pad = (yb - ys) * .15, a = axes(W, H, {l: 42, r: 8, t: 10, b: 34}, lo, hi, ys - pad, yb + pad, "x", "y");
+                    let s = a.s + `<g>`, p = ""; for (let j = 0; j <= 80; j++) {const v = lo + (hi - lo) * j / 80; p += `${a.X(v)},${a.Y(d.a + d.b * v + d.c * v * v)} `}
+                    s += `<line x1="${a.X(lo)}" y1="${a.Y(d.a1 + d.b1 * lo)}" x2="${a.X(hi)}" y2="${a.Y(d.a1 + d.b1 * hi)}" stroke="var(--blue)" stroke-width="2.5"/><polyline points="${p}" fill="none" stroke="var(--or)" stroke-width="2.5"/>`;
+                    d.x.forEach((v, j) => {s += `<circle cx="${a.X(v)}" cy="${a.Y(d.y[j])}" r="4.5" fill="var(--ink)"/>`});
+                    $("p" + (i + 1)).innerHTML = svg(W, H, s + "</g>") + `<p class="cap">Dataset ${n}: R² line = ${f(d.RL, 2)}, R² parabola = ${f(d.RQ, 2)}</p>`
+                });
+            })();
+    </script>
+</body>
+
+</html>
