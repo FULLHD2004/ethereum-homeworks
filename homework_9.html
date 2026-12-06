@@ -272,7 +272,7 @@
             <h3>How the process is simulated</h3>
             <p>A computer can only generate uniform random numbers U in (0,1). To get an exponential waiting time we use
                 the <b>inverse transform</b>: T = −ln(U)/λ (proved in Part 3). The algorithm is:</p>
-            <div class="math">1) draw U<sub>1</sub>, U<sub>2</sub>, … &nbsp;2) T<sub>i</sub> = −ln(U<sub>i</sub>)/λ
+            <div class="math"> draw U<sub>1</sub>, U<sub>2</sub>, … &nbsp;2) T<sub>i</sub> = −ln(U<sub>i</sub>)/λ
                 &nbsp;3) S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub></div>
             <p>We repeat this for <b id="M"></b> independent “runs” of the process (each run simulated up to time 10)
                 with λ = <b id="L"></b>. A <b>run</b> is one complete realization: one list of arrival times.</p>
