@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Brownian Motion, GBM, Ornstein–Uhlenbeck and Probability Inequalities</title>
+    <meta name="claude:search"
+        content="Interactive statistics homework with simulations of Brownian motion, geometric Brownian motion and mean-reverting Ornstein–Uhlenbeck paths, a numerical check that the binomial law converges to the Poisson law, and proofs of the Markov and Chebyshev inequalities with a sampling check.">
+    <style>
+        :root {
+            --bg: #f5f7fc;
+            --ink: #15223a;
+            --muted: #5d6b83;
+            --line: #dfe5ef;
+            --blue: #2759d8;
+            --teal: #087f74;
+            --or: #d9701f;
+            --card: #fff;
+            --soft: #f1f5fc;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0e1424;
+                --ink: #e6ecfa;
+                --muted: #9aa8c4;
+                --line: #27314b;
+                --blue: #7ba2ff;
+                --teal: #4fd1be;
+                --or: #ffab5e;
+                --card: #151d33;
+                --soft: #1b2540;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0e1424;
+            --ink: #e6ecfa;
+            --muted: #9aa8c4;
+            --line: #27314b;
+            --blue: #7ba2ff;
+            --teal: #4fd1be;
+            --or: #ffab5e;
+            --card: #151d33;
+            --soft: #1b2540;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.65 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif
+        }
+
+        .wrap {
+            max-width: 1000px;
+            margin: auto;
+            padding: 0 20px
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #101b36, #1d3d82);
+            color: #fff;
+            padding: 44px 0 36px
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            line-height: 1.15;
+            margin: 10px 0
+        }
+
+        .hero p {
+            color: #d9e5ff;
+            max-width: 740px
+        }
+
+        .eyebrow {
+            font-size: .78rem;
+            letter-spacing: .15em;
+            font-weight: 800;
+            color: #a6d9ff
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid #ffffff66;
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: .88rem
+        }
+
+        section {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: clamp(18px, 4vw, 32px);
+            margin: 20px 0
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            line-height: 1.25;
+            margin: 0 0 12px
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin: 22px 0 6px
+        }
+
+        .tag {
+            display: inline-block;
+            color: var(--blue);
+            background: var(--soft);
+            border-radius: 30px;
+            font-size: .75rem;
+            font-weight: 800;
+            padding: 4px 11px;
+            margin-bottom: 10px
+        }
+
+        .math {
+            overflow-x: auto;
+            background: var(--soft);
+            border-left: 4px solid var(--blue);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 0 10px 10px 0;
+            font: 1.05rem Georgia, serif;
+            white-space: nowrap
+        }
+
+        .box {
+            padding: 14px 18px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--teal);
+            border-radius: 12px;
+            margin: 16px 0
+        }
+
+        .box b:first-child {
+            color: var(--teal)
+        }
+
+        .how {
+            border-left-color: var(--or)
+        }
+
+        .how b:first-child {
+            color: var(--or)
+        }
+
+        .tw {
+            overflow-x: auto;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: .92rem
+        }
+
+        th,
+        td {
+            border: 1px solid var(--line);
+            padding: 6px 10px;
+            text-align: center;
+            white-space: nowrap
+        }
+
+        th {
+            background: var(--soft)
+        }
+
+        tr.tot td {
+            font-weight: 700;
+            background: var(--soft)
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 14px
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            display: block
+        }
+
+        .cap {
+            font-size: .88rem;
+            color: var(--muted);
+            text-align: center;
+            margin: 2px 0 0
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .ctl {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 12px 0
+        }
+
+        .ctl label {
+            display: flex;
+            flex-direction: column;
+            font-size: .82rem;
+            color: var(--muted);
+            gap: 3px
+        }
+
+        .ctl input,
+        .ctl select,
+        .ctl button {
+            font: inherit;
+            color: var(--ink);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 8px;
+            min-width: 0;
+            width: 100%
+        }
+
+        .ctl input[type=range] {
+            padding: 0
+        }
+
+        .ctl button {
+            cursor: pointer;
+            background: var(--blue);
+            color: var(--bg);
+            font-weight: 700;
+            align-self: end
+        }
+
+        .ctl .wide {
+            grid-column: 1/-1
+        }
+
+        .ctl.c2 {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .ctl button.alt {
+            background: var(--card);
+            color: var(--ink)
+        }
+
+        .ctl button:focus-visible,
+        .ctl input:focus-visible {
+            outline: 2px solid var(--or)
+        }
+
+        .steps {
+            margin: 6px 0 0;
+            padding-left: 20px
+        }
+
+        .err {
+            color: var(--or);
+            font-weight: 600
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hero">
+        <div class="wrap"><span class="eyebrow">Statistics · Homework 10</span>
+            <h1>Brownian Motion, GBM, Ornstein–Uhlenbeck, Poisson Limit and Markov–Chebyshev</h1>
+            <p>Exercise 1: modify the previous simulation to generate geometric Brownian motion and mean-reverting
+                (Ornstein–Uhlenbeck) paths, and compare them. Exercise 2: prove that the Poisson law is the limit of the
+                binomial/multinomial law. Exercise 3: prove Markov’s and Chebyshev’s inequalities, also for continuous
+                variables.</p>
+            <nav><a href="#e1a">1.1 What changes</a><a href="#e1b">1.2 Simulation</a><a href="#e1c">1.3 Theory</a><a
+                    href="#e2">2 Poisson limit</a><a href="#e3">3 Markov–Chebyshev</a><a href="#e4">Conclusions</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+
+        <section id="e1a"><span class="tag">EXERCISE 1 · PART 1</span>
+            <h2>What do we keep from Homework 9, and what do we change?</h2>
+            <p>In Homework 9 the simulation drew uniform numbers U, turned them into exponential waiting times T =
+                −ln(U)/λ and added them up: a staircase that only jumps <b>up by 1</b>. We keep the structure (a time
+                grid, seeded random numbers, many runs, charts, a table “simulated vs theory”, a button for new random
+                numbers) but we replace the generator. The new building block is the <b>Brownian motion</b> W(t): W(0) =
+                0 and every step is an independent normal increment</p>
+            <div class="math">W(t + Δt) = W(t) + √Δt · Z, &nbsp; Z ~ N(0, 1)</div>
+            <p>Two processes are built on top of it. Both use the same random numbers Z in every run, so they can be
+                compared fairly.</p>
+            <ul>
+                <li><b>Geometric Brownian motion (GBM):</b> dS = μS dt + σS dW. Changes are proportional to the current
+                    value, so S stays positive and fluctuations grow with the level (a simplified asset price).</li>
+                <li><b>Ornstein–Uhlenbeck (OU):</b> dX = κ(θ − X) dt + σ dW. The drift pulls X towards the level θ with
+                    speed κ: above θ it pushes down, below θ it pushes up. It can be negative.</li>
+            </ul>
+            <div class="box"><b>Exact steps.</b> Instead of the rough Euler rule (which has an error for large Δt) we
+                use the exact one-step formulas, derived in Part 3:
+                <div class="math">GBM: S ← S·exp[(μ − σ²/2)Δt + σ√Δt·Z] &nbsp;&nbsp; OU: X ← θ + (X − θ)e<sup>−κΔt</sup>
+                    + σ√[(1 − e<sup>−2κΔt</sup>)/(2κ)]·Z</div>
+            </div>
+        </section>
+
+        <section id="e1b"><span class="tag">EXERCISE 1 · PART 2</span>
+            <h2>The simulation (interactive)</h2>
+            <p>Choose the values below: all charts and tables are recomputed. Defaults: μ = 0.05, σ = 0.3, κ = 1.5, θ =
+                1, start value 2, T = 5, 2000 runs, 250 steps per run. Both GBM and OU start from the same value, so you
+                can see where each one goes.</p>
+            <div class="ctl c2">
+                <label>GBM drift μ<select id="mu">
+                        <option>-0.1</option>
+                        <option>0</option>
+                        <option selected>0.05</option>
+                        <option>0.1</option>
+                    </select></label>
+                <label>Volatility σ<select id="sg">
+                        <option>0.1</option>
+                        <option>0.2</option>
+                        <option selected>0.3</option>
+                        <option>0.5</option>
+                    </select></label>
+                <label>OU speed κ<select id="ka">
+                        <option>0.5</option>
+                        <option selected>1.5</option>
+                        <option>3</option>
+                        <option>6</option>
+                    </select></label>
+                <label>OU target level θ<select id="th">
+                        <option>0</option>
+                        <option selected>1</option>
+                        <option>2</option>
+                    </select></label>
+                <label>Start value<select id="x0">
+                        <option>1</option>
+                        <option selected>2</option>
+                        <option>3</option>
+                    </select></label>
+                <label>Final time T<select id="T">
+                        <option>2</option>
+                        <option selected>5</option>
+                        <option>10</option>
+                    </select></label>
+                <label>Number of runs<select id="M">
+                        <option>500</option>
+                        <option selected>2000</option>
+                        <option>5000</option>
+                    </select></label>
+                <button id="go" type="button">Run new simulation</button>
+            </div>
+            <div class="box how"><b>How to use it.</b> Change any list and the charts update; press <b>Run new
+                    simulation</b> for the same values with new random numbers. <b>μ</b>: average growth rate of GBM.
+                <b>σ</b>: size of the random shocks (same in both models). <b>κ</b>: how fast OU returns to <b>θ</b>
+                (large κ = tight leash). <b>Runs</b>: how many paths are used for the table (the charts show the first
+                8).</div>
+            <p class="muted" id="st1"></p>
+            <div class="g3">
+                <div id="c0"></div>
+                <div id="c1"></div>
+                <div id="c2"></div>
+            </div>
+            <div class="box how"><b>How to read these charts.</b> Horizontal axis: time. Each thin blue line is one run.
+                <b>Left, Brownian motion</b>: starts at 0, goes up and down, and the paths fan out; the orange dashed
+                curves are ±2√t, which contain about 95% of the paths. <b>Centre, GBM</b>: the orange dashed curve is
+                the average S₀e<sup>μt</sup>; paths never touch 0 and spread out more and more (the spread is
+                proportional to the level). <b>Right, OU</b>: the teal line is the target θ, the orange dashed curve is
+                the average, and the dotted band is the mean ± 2 standard deviations. The paths first move towards θ and
+                then keep wobbling around it with a constant width: they <i>forget</i> the start. This is the big
+                difference: GBM spreads forever, OU settles.</div>
+            <h3>Numbers behind the charts (at time T)</h3>
+            <div class="tw" id="t1"></div>
+            <p>“Simulated” values come from the generated runs; “Theory” from the formulas of Part 3. The last two rows
+                show that GBM never reaches 0 (it is an exponential) while OU can go below it. Press the button a few
+                times: simulated values wobble around the theory, with less noise for more runs.</p>
+        </section>
+
+        <section id="e1c"><span class="tag">EXERCISE 1 · PART 3</span>
+            <h2>Why the formulas are correct</h2>
+            <h3>Brownian motion</h3>
+            <p>Increments over disjoint intervals are independent and W(t) − W(s) ~ N(0, t − s). So E[W(t)] = 0 and Var
+                W(t) = t; since W(t) ~ N(0, t), P(|W(t)| ≤ 2√t) ≈ 95%.</p>
+            <h3>GBM: solution, mean and variance</h3>
+            <p>Apply Itô’s formula to ln S: d ln S = dS/S − ½σ² dt = (μ − σ²/2)dt + σ dW. Integrating,</p>
+            <div class="math">S(t) = S₀ exp[(μ − σ²/2)t + σW(t)]</div>
+            <p>This gives the exact step above (increments of W over Δt are √Δt·Z). Since σW(t) ~ N(0, σ²t), the
+                lognormal moment formula E[e<sup>σW</sup>] = e<sup>σ²t/2</sup> gives</p>
+            <div class="math">E[S(t)] = S₀e<sup>(μ−σ²/2)t</sup>e<sup>σ²t/2</sup> = S₀e<sup>μt</sup> &nbsp;&nbsp; E[S²] =
+                S₀²e<sup>(2μ−σ²)t</sup>e<sup>2σ²t</sup> = S₀²e<sup>(2μ+σ²)t</sup></div>
+            <div class="math">Var S(t) = S₀²e<sup>2μt</sup>(e<sup>σ²t</sup> − 1)</div>
+            <h3>OU: solution, mean and variance</h3>
+            <p>Multiply the equation by the integrating factor e<sup>κt</sup>: d(e<sup>κt</sup>X) = κθe<sup>κt</sup>dt +
+                σe<sup>κt</sup>dW. Integrating from 0 to t:</p>
+            <div class="math">X(t) = θ + (x₀ − θ)e<sup>−κt</sup> + σ∫<sub>0</sub><sup>t</sup> e<sup>−κ(t−s)</sup> dW(s)
+            </div>
+            <p>The stochastic integral is normal with mean 0 and, by Itô’s isometry, variance
+                σ²∫<sub>0</sub><sup>t</sup>e<sup>−2κ(t−s)</sup>ds. Hence</p>
+            <div class="math">E[X(t)] = θ + (x₀ − θ)e<sup>−κt</sup> &nbsp;&nbsp; Var X(t) = σ²(1 −
+                e<sup>−2κt</sup>)/(2κ) → σ²/(2κ)</div>
+            <p>Applying the same formula from t to t + Δt (the process restarts from X(t)) gives the exact OU step used
+                in the code, with noise standard deviation σ√[(1 − e<sup>−2κΔt</sup>)/(2κ)]. For small Δt this is ≈
+                σ√Δt, the same size as the Brownian step.</p>
+            <div class="box"><b>Comparison.</b> GBM: mean grows like e<sup>μt</sup>, variance grows without bound, paths
+                stay positive, noise proportional to the level. OU: mean tends to θ exponentially fast (half-life
+                ln2/κ), variance tends to the constant σ²/(2κ), paths can be negative, noise of constant size. With the
+                default values: stationary sd = 0.3/√3 ≈ 0.173.</div>
+        </section>
+
+        <section id="e2"><span class="tag">EXERCISE 2</span>
+            <h2>The Poisson law as limit of the binomial and multinomial laws</h2>
+            <div class="box how"><b>A remark on the statement.</b> The classical result is for the <b>binomial</b> law
+                (one counted outcome among “success/failure”). The multinomial law has several counted outcomes; its
+                correct limit (λ fixed) is a vector of <b>independent Poisson</b> variables. We prove both: the binomial
+                first, then the multinomial, which contains it as the case k = 1.</div>
+            <h3>Binomial: Bin(n, λ/n) → Poisson(λ)</h3>
+            <p>Let X<sub>n</sub> ~ Bin(n, p<sub>n</sub>) with p<sub>n</sub> = λ/n (so the mean n·p<sub>n</sub> = λ stays
+                fixed). For a fixed integer k ≥ 0 and n &gt; λ:</p>
+            <div class="math">P(X<sub>n</sub> = k) = [n(n−1)…(n−k+1)/n<sup>k</sup>] · (λ<sup>k</sup>/k!) · (1 −
+                λ/n)<sup>n</sup> · (1 − λ/n)<sup>−k</sup></div>
+            <p>Limits as n → ∞ (k fixed):</p>
+            <ul class="steps">
+                <li>n(n−1)…(n−k+1)/n<sup>k</sup> = ∏<sub>j=0</sub><sup>k−1</sup>(1 − j/n) → 1 (finite product of terms →
+                    1).</li>
+                <li>(1 − λ/n)<sup>n</sup> → e<sup>−λ</sup>: indeed n·ln(1 − λ/n) = −λ − λ²/(2n) − … → −λ, and exp is
+                    continuous.</li>
+                <li>(1 − λ/n)<sup>−k</sup> → 1 (k fixed, λ/n → 0).</li>
+            </ul>
+            <div class="math">lim<sub>n→∞</sub> P(X<sub>n</sub> = k) = e<sup>−λ</sup>λ<sup>k</sup>/k! &nbsp;for every k
+                = 0, 1, 2, … ∎</div>
+            <p>These are the Poisson(λ) probabilities (they sum to 1). For integer-valued variables, convergence of
+                every probability is convergence in distribution (and even in total variation). <b>Intuition:</b> many
+                chances, each very rare, with a fixed average λ.</p>
+            <h3>Multinomial → independent Poissons</h3>
+            <p>Throw n balls independently into k + 1 boxes; box i (i ≤ k) has probability p<sub>i</sub> =
+                λ<sub>i</sub>/n and the last box has the remaining probability 1 − Λ/n, with Λ = λ₁ + … + λ<sub>k</sub>.
+                For fixed integers x₁,…,x<sub>k</sub> ≥ 0 with s = x₁ + … + x<sub>k</sub>:</p>
+            <div class="math">P(X₁=x₁,…,X<sub>k</sub>=x<sub>k</sub>) = n!/(x₁!…x<sub>k</sub>!(n−s)!) ·
+                ∏(λ<sub>i</sub>/n)<sup>x<sub>i</sub></sup> · (1 − Λ/n)<sup>n−s</sup></div>
+            <p>Write n!/(n−s)! = n(n−1)…(n−s+1) ~ n<sup>s</sup>, and ∏(λ<sub>i</sub>/n)<sup>x<sub>i</sub></sup> =
+                ∏λ<sub>i</sub><sup>x<sub>i</sub></sup>/n<sup>s</sup>. The powers of n cancel (their ratio → 1 as
+                before), (1 − Λ/n)<sup>n</sup> → e<sup>−Λ</sup> and (1 − Λ/n)<sup>−s</sup> → 1. Therefore</p>
+            <div class="math">P(X₁=x₁,…,X<sub>k</sub>=x<sub>k</sub>) → e<sup>−Λ</sup>∏
+                λ<sub>i</sub><sup>x<sub>i</sub></sup>/x<sub>i</sub>! = ∏<sub>i</sub>
+                [e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>x<sub>i</sub></sup>/x<sub>i</sub>!] ∎</div>
+            <p>since e<sup>−Λ</sup> = ∏e<sup>−λ<sub>i</sub></sup>. The limit factorizes, so the counts become
+                independent Poisson(λ<sub>i</sub>) (for k = 1 it is the binomial case). The small dependence of the
+                multinomial (the counts must add up to n) disappears because the last box absorbs almost all the balls.
+            </p>
+            <h3>Numerical check (interactive)</h3>
+            <div class="ctl c2">
+                <label>Mean λ<select id="pl">
+                        <option>1</option>
+                        <option selected>2</option>
+                        <option>5</option>
+                    </select></label>
+                <label>Number of trials n<select id="pn">
+                        <option>10</option>
+                        <option selected>20</option>
+                        <option>50</option>
+                        <option>200</option>
+                        <option>1000</option>
+                    </select></label>
+            </div>
+            <div class="box how"><b>How to use it.</b> Pick λ and n. Blue bars are Bin(n, λ/n), orange dots are
+                Poisson(λ). The table lists the exact probabilities; the second table shows how the distance shrinks as
+                n grows (no randomness here: these are exact probabilities).</div>
+            <div id="pc"></div>
+            <div class="tw" id="pt"></div>
+            <div class="tw" id="pv"></div>
+            <p>The <b>total variation distance</b> TV = ½∑<sub>k</sub>|Bin(k) − Poisson(k)| is the largest possible
+                error in any probability. Le Cam’s theorem gives TV ≤ λ²/n, which is why TV falls roughly like 1/n:
+                multiplying n by 10 divides the distance by about 10.</p>
+        </section>
+
+        <section id="e3"><span class="tag">EXERCISE 3</span>
+            <h2>Markov’s and Chebyshev’s inequalities</h2>
+            <h3>Markov</h3>
+            <p>If X ≥ 0 has finite mean and a &gt; 0:</p>
+            <div class="math">P(X ≥ a) ≤ E[X]/a</div>
+            <p><b>Proof (any X ≥ 0).</b> For every outcome, X ≥ a·1<sub>{X≥a}</sub>: if X ≥ a the right side is a ≤ X;
+                otherwise it is 0 ≤ X (here X ≥ 0 is used). Taking expectations (monotone and linear), E[X] ≥
+                a·E[1<sub>{X≥a}</sub>] = a·P(X ≥ a). Divide by a &gt; 0. ∎</p>
+            <p><b>Discrete case, written out.</b> E[X] = ∑<sub>x</sub> x·P(X=x) ≥ ∑<sub>x≥a</sub> x·P(X=x) ≥
+                a∑<sub>x≥a</sub>P(X=x) = a·P(X ≥ a). The first step drops the terms with x &lt; a (they are ≥ 0), the
+                second replaces x by the smaller a.</p>
+            <p><b>Continuous case (optional extension).</b> Let X ≥ 0 have density f. Then</p>
+            <div class="math">E[X] = ∫<sub>0</sub><sup>∞</sup>x f(x)dx ≥ ∫<sub>a</sub><sup>∞</sup>x f(x)dx ≥
+                a∫<sub>a</sub><sup>∞</sup>f(x)dx = a·P(X ≥ a)</div>
+            <p>The same two steps: throw away [0, a) (the integrand is ≥ 0) and use x ≥ a on [a, ∞). Only expectations
+                and monotonicity are used, so the proof holds for every distribution (discrete, continuous or mixed).
+                <b>Sharpness:</b> the bound cannot be improved in general: X = a with probability p and 0 otherwise has
+                E[X] = ap and P(X ≥ a) = p, equality.</p>
+            <h3>Chebyshev</h3>
+            <p>If X has mean μ and finite variance σ², then for every ε &gt; 0:</p>
+            <div class="math">P(|X − μ| ≥ ε) ≤ σ²/ε² &nbsp;&nbsp; equivalently &nbsp; P(|X − μ| ≥ kσ) ≤ 1/k²</div>
+            <p><b>Proof.</b> Y = (X − μ)² is non-negative and {|X − μ| ≥ ε} = {Y ≥ ε²} (both sides are non-negative). By
+                Markov with a = ε²:</p>
+            <div class="math">P(|X − μ| ≥ ε) = P(Y ≥ ε²) ≤ E[Y]/ε² = Var(X)/ε² ∎</div>
+            <p><b>Continuous case.</b> With density f, directly: σ² = ∫(x − μ)²f(x)dx ≥ ∫<sub>|x−μ|≥ε</sub>(x −
+                μ)²f(x)dx ≥ ε²∫<sub>|x−μ|≥ε</sub>f(x)dx = ε²·P(|X − μ| ≥ ε). Same idea: discard the region where |x − μ|
+                &lt; ε, and bound (x − μ)² ≥ ε² on the rest.</p>
+            <p><b>Generalization.</b> For any increasing g ≥ 0, P(X ≥ a) ≤ E[g(X)]/g(a): g(x) = x gives Markov, g(x) =
+                (x−μ)² (applied to |X − μ|) gives Chebyshev, g(x) = e<sup>sx</sup> gives the Chernoff bounds. Both
+                inequalities are very general but loose: for a normal variable P(|X − μ| ≥ 2σ) ≈ 0.046 while Chebyshev
+                only says ≤ 0.25.</p>
+            <h3>Check by simulation (interactive)</h3>
+            <div class="ctl c2">
+                <label>Distribution<select id="qd">
+                        <option value="exp" selected>Exponential(1) (continuous)</option>
+                        <option value="uni">Uniform(0, 10) (continuous)</option>
+                        <option value="poi">Poisson(3) (discrete)</option>
+                        <option value="two">Two-point: 0 or 2, prob. ½ (tight)</option>
+                    </select></label>
+                <button id="qb" type="button">New random sample</button>
+            </div>
+            <div class="box how"><b>How to use it.</b> Each sample has 20 000 values. The first table checks Markov with
+                a = c·μ (the bound is then E[X]/a = 1/c); the second checks Chebyshev with ε = kσ (bound 1/k²).
+                “Observed” is the fraction of the sample in the event; it must be ≤ the bound. The two-point
+                distribution reaches the bound exactly (c = 2 for Markov, k = 1 for Chebyshev); the others are far below
+                it.</div>
+            <p class="muted" id="st3"></p>
+            <div class="tw" id="q1"></div>
+            <div class="tw" id="q2"></div>
+        </section>
+
+        <section id="e4">
+            <h2>Conclusions</h2>
+            <div class="box"><b>Exercise 1.</b> Replacing the exponential waiting times of Homework 9 with Gaussian
+                increments gives Brownian motion; GBM = S₀exp[(μ − σ²/2)t + σW] is always positive with mean
+                S₀e<sup>μt</sup> and ever-growing variance; OU is pulled to θ, has mean θ + (x₀ − θ)e<sup>−κt</sup> and
+                variance converging to σ²/(2κ). The simulation reproduces these means and variances.</div>
+            <div class="box"><b>Exercise 2.</b> P(Bin(n, λ/n) = k) → e<sup>−λ</sup>λ<sup>k</sup>/k! because three
+                factors tend to 1, e<sup>−λ</sup> and 1. For the multinomial with cell probabilities λ<sub>i</sub>/n the
+                joint law tends to a product of Poisson(λ<sub>i</sub>) laws.</div>
+            <div class="box"><b>Exercise 3.</b> Markov follows from X ≥ a·1<sub>{X≥a}</sub>; Chebyshev is Markov applied
+                to (X − μ)². Both hold for discrete and continuous variables and are sharp for suitable two-point laws.
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const $ = id => document.getElementById(id), nf = (v, k = 3) => {if (!isFinite(v)) return "n/a"; let s = v.toFixed(k); return /^-0\.?0*$/.test(s) ? s.slice(1) : s};
+            const mean = a => a.reduce((x, y) => x + y, 0) / a.length, vr = a => {const m = mean(a); return mean(a.map(v => (v - m) ** 2))}, tk = v => +v.toPrecision(3);
+            const mk = s => {let st = s; return () => {st |= 0; st = st + 0x6D2B79F5 | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296}}, gs = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+            let cid = 0;
+            function chart(W, H, x0, x1, y0, y1, xl, yl, f) {
+                const m = {l: 50, r: 10, t: 10, b: 36}, X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b), id = "k" + cid++; let s = "";
+                for (let i = 0; i <= 5; i++) {const xv = x0 + (x1 - x0) * i / 5, yv = y0 + (y1 - y0) * i / 5; s += `<line x1="${X(xv)}" x2="${X(xv)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${X(xv)}" y="${H - m.b + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${tk(xv)}</text><text x="${m.l - 5}" y="${Y(yv) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${tk(yv)}</text>`}
+                s += `<text x="${(W + m.l) / 2}" y="${H - 3}" text-anchor="middle" font-size="12" fill="var(--ink)">${xl}</text><text transform="translate(11 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)">${yl}</text>`;
+                s += `<clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath><g clip-path="url(#${id})">${f(X, Y)}</g>`;
+                return `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`
+            }
+            const pl = (ts, ys, X, Y, c, w, o, d) => `<polyline points="${ts.map((t, i) => X(t) + "," + Y(ys[i])).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o || 1}" ${d ? `stroke-dasharray="${d}"` : ""}/>`;
+            // ---------- Exercise 1 ----------
+            let seed = 2024;
+            function sim() {
+                const mu = +$("mu").value, sg = +$("sg").value, ka = +$("ka").value, th = +$("th").value, x0 = +$("x0").value, T = +$("T").value, M = +$("M").value, n = 250, dt = T / n, r = mk(seed);
+                const aE = Math.exp(-ka * dt), sdO = sg * Math.sqrt((1 - aE * aE) / (2 * ka)), sq = Math.sqrt(dt), ts = [...Array(n + 1)].map((_, i) => i * dt), P = [[], [], []], F = [[], [], []]; let minS = Infinity, minX = Infinity;
+                for (let m = 0; m < M; m++) {
+                    let w = 0, s = x0, x = x0; const a = [[0], [x0], [x0]];
+                    for (let i = 0; i < n; i++) {const z = gs(r); w += sq * z; s *= Math.exp((mu - sg * sg / 2) * dt + sg * sq * z); x = th + (x - th) * aE + sdO * z; minS = Math.min(minS, s); minX = Math.min(minX, x); if (m < 8) {a[0].push(w); a[1].push(s); a[2].push(x)} }
+                    if (m < 8) for (let j = 0; j < 3; j++)P[j].push(a[j]); F[0].push(w); F[1].push(s); F[2].push(x)
+                }
+                $("st1").textContent = `Simulated ${M.toLocaleString()} runs with ${n} steps of size Δt = ${nf(dt, 3)}; the charts show the first 8. Random seed used: ${seed}.`;
+                const mS = t => x0 * Math.exp(mu * t), vS = t => x0 * x0 * Math.exp(2 * mu * t) * (Math.exp(sg * sg * t) - 1), mO = t => th + (x0 - th) * Math.exp(-ka * t), vO = t => sg * sg * (1 - Math.exp(-2 * ka * t)) / (2 * ka);
+                const col = "var(--blue)", W = 330, H = 270;
+                $("c0").innerHTML = chart(W, H, 0, T, -2.2 * Math.sqrt(T), 2.2 * Math.sqrt(T), "time t", "W(t)", (X, Y) => P[0].map(a => pl(ts, a, X, Y, col, 1.3, .6)).join("") + pl(ts, ts.map(t => 2 * Math.sqrt(t)), X, Y, "var(--or)", 2, 1, "5 4") + pl(ts, ts.map(t => -2 * Math.sqrt(t)), X, Y, "var(--or)", 2, 1, "5 4")) + `<p class="cap">Brownian motion · dashed = ±2√t</p>`;
+                const ym = Math.max(...P[1].flat(), ...ts.map(mS)) * 1.05;
+                $("c1").innerHTML = chart(W, H, 0, T, 0, ym, "time t", "S(t)", (X, Y) => P[1].map(a => pl(ts, a, X, Y, col, 1.3, .6)).join("") + pl(ts, ts.map(mS), X, Y, "var(--or)", 2.5, 1, "5 4")) + `<p class="cap">GBM · dashed = S₀e<sup>μt</sup></p>`;
+                const ys = [...P[2].flat(), ...ts.map(t => mO(t) + 2 * Math.sqrt(vO(t))), ...ts.map(t => mO(t) - 2 * Math.sqrt(vO(t)))], lo = Math.min(...ys), hi = Math.max(...ys), pd = (hi - lo) * .05;
+                $("c2").innerHTML = chart(W, H, 0, T, lo - pd, hi + pd, "time t", "X(t)", (X, Y) => P[2].map(a => pl(ts, a, X, Y, col, 1.3, .6)).join("") + `<line x1="${X(0)}" x2="${X(T)}" y1="${Y(th)}" y2="${Y(th)}" stroke="var(--teal)" stroke-width="2"/>` + pl(ts, ts.map(mO), X, Y, "var(--or)", 2.5, 1, "5 4") + pl(ts, ts.map(t => mO(t) + 2 * Math.sqrt(vO(t))), X, Y, "var(--muted)", 1.5, 1, "2 3") + pl(ts, ts.map(t => mO(t) - 2 * Math.sqrt(vO(t))), X, Y, "var(--muted)", 1.5, 1, "2 3")) + `<p class="cap">OU · teal = θ · dashed = mean · dotted = ±2 sd</p>`;
+                const row = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+                $("t1").innerHTML = `<table><thead><tr><th>Quantity at t = ${T}</th><th>Simulated</th><th>Theory</th></tr></thead><tbody>` +
+                    row("Brownian W(T): mean", nf(mean(F[0])), "0") + row("Brownian W(T): variance", nf(vr(F[0])), "T = " + nf(T)) +
+                    row("GBM S(T): mean", nf(mean(F[1])), "S₀e<sup>μT</sup> = " + nf(mS(T))) + row("GBM S(T): variance", nf(vr(F[1])), "S₀²e<sup>2μT</sup>(e<sup>σ²T</sup>−1) = " + nf(vS(T))) +
+                    row("OU X(T): mean", nf(mean(F[2])), "θ+(x₀−θ)e<sup>−κT</sup> = " + nf(mO(T))) + row("OU X(T): variance", nf(vr(F[2])), "σ²(1−e<sup>−2κT</sup>)/(2κ) = " + nf(vO(T))) +
+                    `<tr class="tot"><td>OU stationary variance</td><td>—</td><td>σ²/(2κ) = ${nf(sg * sg / (2 * ka))}</td></tr>` +
+                    row("Smallest GBM value in all runs", nf(minS), "&gt; 0 always") + row("Smallest OU value in all runs", nf(minX), "can be &lt; 0") + `</tbody></table>`
+            }
+            // ---------- Exercise 2 ----------
+            const binP = (n, p, K) => {const a = [Math.pow(1 - p, n)]; for (let k = 0; k < K; k++)a.push(a[k] * (n - k) / (k + 1) * p / (1 - p)); return a}, poiP = (l, K) => {const a = [Math.exp(-l)]; for (let k = 0; k < K; k++)a.push(a[k] * l / (k + 1)); return a};
+            const tv = (n, l) => {const K = Math.ceil(l + 10 * Math.sqrt(l) + 20), b = binP(n, l / n, K), q = poiP(l, K); let s = 0, sb = 0, sq = 0; b.forEach((v, k) => {s += Math.abs(v - q[k]); sb += v; sq += q[k]}); return (s + (1 - sb) + (1 - sq)) / 2};
+            function upd2() {
+                const l = +$("pl").value, n = +$("pn").value, K = Math.min(20, Math.ceil(l + 5 * Math.sqrt(l) + 3)), b = binP(n, l / n, K), q = poiP(l, K), ym = Math.max(...b, ...q) * 1.15, W = 620, H = 280;
+                $("pc").innerHTML = chart(W, H, -.5, K + .5, 0, ym, "number of successes k", "probability", (X, Y) => b.map((v, k) => `<rect x="${X(k - .35)}" y="${Y(v)}" width="${X(.35) - X(-.35)}" height="${Y(0) - Y(v)}" fill="var(--blue)" opacity=".55"/>`).join("") + q.map((v, k) => `<circle cx="${X(k)}" cy="${Y(v)}" r="5" fill="var(--or)"/>`).join("")) + `<p class="cap">Blue bars = Bin(${n}, ${nf(l / n, 4)}) · orange dots = Poisson(${l})</p>`;
+                let h = "", r1 = "", r2 = "", r3 = ""; for (let k = 0; k <= K; k++) {h += `<th>${k}</th>`; r1 += `<td>${nf(b[k], 4)}</td>`; r2 += `<td>${nf(q[k], 4)}</td>`; r3 += `<td>${nf(Math.abs(b[k] - q[k]), 4)}</td>`}
+                $("pt").innerHTML = `<table><thead><tr><th>k</th>${h}</tr></thead><tbody><tr><td>Binomial</td>${r1}</tr><tr><td>Poisson</td>${r2}</tr><tr><td>|difference|</td>${r3}</tr></tbody></table>`;
+                $("pv").innerHTML = `<table><thead><tr><th>n</th>${[10, 20, 50, 100, 1000, 10000].map(v => `<th>${v}</th>`).join("")}</tr></thead><tbody><tr><td>TV distance (λ = ${l})</td>${[10, 20, 50, 100, 1000, 10000].map(v => `<td>${nf(tv(v, l), 5)}</td>`).join("")}</tr><tr><td>Le Cam bound λ²/n</td>${[10, 20, 50, 100, 1000, 10000].map(v => `<td>${nf(l * l / v, 5)}</td>`).join("")}</tr></tbody></table>`
+            }
+            // ---------- Exercise 3 ----------
+            let seed3 = 31;
+            function upd3() {
+                const d = $("qd").value, r = mk(seed3), N = 20000, X = [];
+                const G = {exp: () => -Math.log(1 - r()), uni: () => 10 * r(), poi: () => {let L = Math.exp(-3), k = 0, p = 1; do {k++; p *= r()} while (p > L); return k - 1}, two: () => r() < .5 ? 0 : 2}[d], MS = {exp: [1, 1], uni: [5, 10 / Math.sqrt(12)], poi: [3, Math.sqrt(3)], two: [1, 1]}[d];
+                for (let i = 0; i < N; i++)X.push(G()); const [m, s] = MS, fr = f => X.filter(f).length / N;
+                $("st3").textContent = `Sample of ${N.toLocaleString()} values · true mean μ = ${nf(m, 3)}, true standard deviation σ = ${nf(s, 3)}. Random seed used: ${seed3}.`;
+                const rows = (arr, f, lab, bd) => arr.map(c => {const ob = fr(f(c)), bo = bd(c); return `<tr><td>${lab(c)}</td><td>${nf(ob, 4)}</td><td>${nf(bo, 4)}</td><td>${nf(ob / bo, 3)}</td></tr>`}).join("");
+                const hd = (a, b) => `<thead><tr><th>${a}</th><th>Observed</th><th>Bound</th><th>Observed / bound (≤ 1)</th></tr></thead>`;
+                $("q1").innerHTML = `<table>${hd("Markov: P(X ≥ c·μ)")}<tbody>${rows([1, 1.5, 2, 3, 5], c => x => x >= c * m - 1e-9, c => `c = ${c}`, c => 1 / c)}</tbody></table>`;
+                $("q2").innerHTML = `<table>${hd("Chebyshev: P(|X − μ| ≥ kσ)")}<tbody>${rows([1, 1.5, 2, 3], k => x => Math.abs(x - m) >= k * s - 1e-9, k => `k = ${k}`, k => 1 / (k * k))}</tbody></table>`
+            }
+            const rs = () => Math.floor(Math.random() * 1e9);
+            ["mu", "sg", "ka", "th", "x0", "T", "M"].forEach(i => $(i).addEventListener("change", sim)); $("go").addEventListener("click", () => {seed = rs(); sim()});
+            ["pl", "pn"].forEach(i => $(i).addEventListener("change", upd2)); $("qd").addEventListener("change", upd3); $("qb").addEventListener("click", () => {seed3 = rs(); upd3()});
+            sim(); upd2(); upd3();
+        })();
+    </script>
+</body>
+
+</html>
